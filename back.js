@@ -53,7 +53,11 @@ const Back = (() => {
   function stay() { clearTimeout(timer); say(''); need(1); }
   function start(a) {
     if (app) return; app = a; if (history.state?.back === undefined) history.replaceState({ back: 0 }, ''); at = top = here();
+    // A link to a place in the app, such as #room=…, adds an entry of its own. It isn't a press of Back.
+    const link = () => { if (history.state?.back !== undefined) return false; history.replaceState({ ...history.state, back: ++at }, ''); top = at; return true; };
+    addEventListener('hashchange', link);
     addEventListener('popstate', () => {
+      if (link()) return;
       const was = at; at = here(); if (moving) { moving--; at = here(); if (!moving && want) { const n = want; want = 0; need(n); } return; }
       if (at > was) return hop(was - at); pressed(was);
     });

@@ -9,7 +9,7 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 ### Added
 - **Shared kit 2.1.0.** Apps on kit 2.0.0 keep working, and get the parts below when they take the new one.
-- `back.js` and `back.css`: the phone's Back button, from Presence Billing. It closes pop-ups, asks before something typed is lost, and needs a second press to leave. It also works in an app without `kit.js`.
+- `back.js` and `back.css`: the phone's Back button, from Presence Billing. It closes pop-ups, asks before something typed is lost, and needs a second press to leave. A link to a place in the app, such as a room link, isn’t taken for a press of Back. It also works in an app without `kit.js`.
 - `vote.js` and `vote.css`: voting on ideas, unchanged from the live apps.
 - `snapshot.js`: the picture of the screen, unchanged from Vroom the vacuum. Off unless an app gives `APP.picture`.
 - `Kit.talkBtn()`: the speech bubble, for an app's own screens. The kit puts it on every sheet by itself.

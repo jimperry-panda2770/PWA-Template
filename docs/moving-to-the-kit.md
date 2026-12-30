@@ -43,6 +43,14 @@ List only names the game uses and doesn't make itself. A name made twice stops t
 
 In `index.html`, rename the dialog's id from `sheet` to `ksheet`, and in the game's own code change `'sheet'` or `'#sheet'` to match. Set `qr: 'qr.svg'` unless the app has `qrcode.js` and should draw its code.
 
+**Learned from Stardust 2048, the first one moved:**
+
+- Where the game or `rooms.js` cleans up the address, use `history.replaceState(history.state, …)`, not `null`. Back keeps its place there.
+- A game's own rules for plain names such as `.ico`, `details` and `summary` reach into the kit's sheets. Make them narrower, such as `button.ico`.
+- If the pause screen lies above `#update`, `#ktoast` and `#backnote`, raise those three in the game's own styles.
+- When a style sheet gives menus their own colors, set `color` on the game's own screens only. The kit's messages use the colors the other way around.
+- A function that Back or the first screen uses must exist before the first screen is drawn.
+
 ## Settings for each app
 
 | App | Settings | Look out for |
