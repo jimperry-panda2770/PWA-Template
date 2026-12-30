@@ -1,7 +1,69 @@
-# v0.0.1: Start the PWA template repository
+# PWA Template
 
-This repository will hold Jim Perry's standard template for Progressive Web Apps (PWAs): apps that open in a browser, install to the home screen and work without a signal.
+The standard starting point for Jim Perry's Progressive Web Apps (PWAs): apps that open in a browser, install to the Home Screen and work without a signal.
 
-It is the starting point for new apps, and the reference for improving existing ones. It uses plain HTML, CSS and JavaScript, with shared rules for safe updates, testing, security and protecting people's saved data.
+It holds a small working app, the checks that keep it safe, and instructions for people and for Claude. The app is plain HTML, CSS and JavaScript. There is nothing to build, and the testing tools never reach the people using it.
 
-The template itself is added through a pull request from the `setup/initial-template` branch.
+## Start here
+
+| I want to | Read |
+| --- | --- |
+| Make a new app | [Getting started](docs/getting-started.md) |
+| Understand how the app works, and what I can remove | [Architecture](docs/architecture.md) |
+| Work with Claude | [Working with Claude](docs/working-with-claude.md) |
+| Make a change, or settle a conflict | [Branches and conflicts](docs/branches-and-conflicts.md) |
+| Test | [Testing](docs/testing.md) |
+| Keep people's information safe | [Security and data](docs/security-and-data.md) |
+| Put an app online, or update it | [Deployment](docs/deployment.md) |
+| Fix a bad release | [Recovery](docs/recovery.md) |
+| Choose a version number | [Versioning](docs/versioning.md) |
+| Improve this template, or bring improvements to an existing app | [Maintenance](docs/maintenance.md) |
+| Look up the shared code | [kit.js and working.js](docs/kit.md) |
+
+## Try it on your computer
+
+You need [Node.js](https://nodejs.org) 22 or newer and Git.
+
+```bash
+npm ci            # installs the testing tools, once
+npm start         # shows the app at http://localhost:8080/PWA-Template/
+npm run checks    # quick checks, in about ten seconds
+npx playwright install chromium firefox webkit   # downloads the test browsers, once
+npm test          # everything, in several minutes
+```
+
+## What happens by itself, and what doesn't
+
+| By itself | A person has to |
+| --- | --- |
+| Checks run on every pull request | Read the change and decide to merge |
+| Failed checks show a red X | Turn on the rule that stops a merge when they fail |
+| Dependabot suggests newer testing tools each month | Review and merge its pull requests |
+| Phones find a new version once it is online | Merge, and turn on GitHub Pages for each app |
+| An update waits for a yes | Tap **Update now** |
+
+Nothing here merges, publishes or changes settings by itself.
+
+## Files
+
+```text
+index.html  app.js  model.js  styles.css     the example app: replace these
+version.js  CHANGELOG.md                     the version, and what changed
+manifest.webmanifest  icon-*.png             the name and icon on the Home Screen
+data.js  sw.js                               safe saving, offline use and updates
+kit.js  kit.css  working.js  working.css     parts our apps share
+theme.js  beta.js  checks.js  qrcode.js      optional: colors, tester checklist, QR code
+optional/idb-store.js                        optional: IndexedDB, for photos and large amounts
+scripts/  tests/                             checks and tests, never downloaded by people
+docs/  CLAUDE.md  .claude/  .github/         instructions, Claude's skills, GitHub setup
+```
+
+## Privacy
+
+The starter app keeps everything on the device. It has no account, advertising or tracking. Feedback is off until an address is set.
+
+## Credits
+
+Made by Jim Perry and Claude, an AI made by Anthropic. QR codes are drawn with QR Code Generator by Kazuhiko Arase, under the MIT License. The read aloud icon is by Microsoft, from Fluent System Icons, under the MIT License.
+
+No license has been chosen for this repository. Others can read it, but haven't been given permission to reuse it.

@@ -1,0 +1,58 @@
+# Testing
+
+## The commands
+
+| Command | What it checks | Time |
+| --- | --- | --- |
+| `npm run check:syntax` | Every JavaScript and JSON file can be read | Seconds |
+| `npm run lint` | Common code mistakes and unsafe habits (ESLint) | Seconds |
+| `npm run check:pwa` | Manifest, icons, offline list, links, version, security policy | Seconds |
+| `npm run check:production` | Secrets, leftovers, size, template names | Seconds |
+| `npm run test:unit` | Saving, upgrades and backups, and that the checks themselves work | Seconds |
+| `npm run checks` | All of the above | About ten seconds |
+| `npm run test:chromium` | Browser tests in Chrome's engine, at computer and phone sizes | A few minutes |
+| `npm run test:browser` | The same, plus Firefox and Safari's engine (WebKit) | Longer |
+| `npm test` | Everything | Longer |
+
+Run one file with `npx playwright test data`. Watch it happen with `npx playwright test data --headed --project=chromium`. After a failure, `npx playwright show-report` shows pictures and steps if you ran it with `--reporter=html`.
+
+There is no build, so "production build" means: serve the real files in a folder the way GitHub Pages does, open the app, then open it again without a signal. Every browser test runs that way, at an address like `/example-app/`. Nothing is served at the top address, so an app that only works there fails.
+
+## What the browser tests cover
+
+| File | Covers | Browsers |
+| --- | --- | --- |
+| `app.spec.js` | Using the app, help, walkthrough, colors, keyboard, touch | All |
+| `data.spec.js` | Old lists upgraded, damage, backups, two windows, full storage | All |
+| `kit.spec.js`, `working.spec.js` | Shared parts, feedback, read aloud, tester checklist | All |
+| `idb.spec.js` | The optional IndexedDB file | All |
+| `layout.spec.js` | Five screen sizes, largest text, accessibility in each theme | All |
+| `offline.spec.js` | Offline files, reloading without a signal, whether it can be installed | Chromium |
+| `update.spec.js` | Updates that wait, fail, change saved information, or meet other windows | Chromium |
+
+Firefox and Safari also support offline use and updates. Playwright just can't control them there, so **try those by hand**.
+
+## For a new app
+
+Tests about the example list have to be replaced: `app.spec.js`, `tests/unit/samples.js`, and the parts of the data, offline, update and layout tests that mention "My list" or its items. Keep the idea of each test. `tests/browser/site.js` helps: `site.open()` starts the app, `site.publish('1.1.0')` releases a pretend update, and `site.broken.add('app.js')` makes a download fail.
+
+## What automatic tests can't show
+
+Try these on a real phone before the first release, and after changing `sw.js`, the manifest or icons:
+
+- [ ] Android, Chrome: install it, and open it from its icon in airplane mode
+- [ ] iPhone, Safari: **Add to Home Screen**, and open it from its icon in airplane mode
+- [ ] The icon isn't cut off, and the name fits under it
+- [ ] Publish a small update: the message shows, **Later** and **Update now** both work, and saved information is still there
+- [ ] Save a backup file, and bring it back on another phone
+- [ ] Read aloud, with TalkBack or VoiceOver turned on as well
+- [ ] The phone's own largest text size
+
+A phone-sized window on a computer isn't a phone. Never write that installing was tested on Android or iPhone unless someone did it.
+
+## Good habits
+
+- Fixing a bug? First write a test that fails because of it.
+- After writing a test, break the app on purpose and see it fail.
+- Never loosen a test just to make it pass. If it is wrong, say why in the pull request.
+- Write down what wasn't tested.
