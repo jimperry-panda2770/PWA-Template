@@ -29,8 +29,12 @@ test('the screen name is left out when the box is unticked', async ({ page, site
 });
 
 test('feedback waits when there is no signal, and is sent once later', async ({ page, site, errors }) => {
-  const got = await withInbox(site, n => (n === 1 ? 'offline' : { ok: true })); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Later'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('It will be sent later');
-  await page.reload(); await expect.poll(() => got.length).toBe(2); expect(got[1].id).toBe(got[0].id); await expect.poll(() => page.evaluate(id => localStorage.getItem(`${id}.outbox`), site.app.id)).toBe('[]'); await page.reload(); await page.locator('#main').waitFor(); expect(got).toHaveLength(2); errors.length = 0;
+  // Firefox tries again by itself when a connection drops, so the pretend signal stays off until it is turned on.
+  let signal = false; const received = [], tried = await withInbox(site, () => (signal ? { ok: true } : 'offline'));
+  await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Later'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('It will be sent later');
+  const box = () => page.evaluate(id => JSON.parse(localStorage.getItem(`${id}.outbox`)), site.app.id); const [waiting] = await box(); expect(waiting.comment).toContain('Later'); expect(new Set(tried.map(m => m.id))).toEqual(new Set([waiting.id]));
+  const before = tried.length; signal = true; await page.reload(); await expect.poll(box).toEqual([]); received.push(...tried.slice(before)); expect(received).toEqual([waiting]);
+  await page.reload(); await page.locator('#main').waitFor(); await page.waitForTimeout(300); expect(tried).toHaveLength(before + 1); errors.length = 0;
 });
 
 test('versions are compared as numbers, and unsafe words are made safe', async ({ page, site }) => {

@@ -60,6 +60,8 @@ To turn it on, **with Jim's approval**:
 3. Add the app to the App Feedback script, or it will refuse the messages. It also has to accept all four kinds: Idea, Problem, Question and Comment.
 4. Raise the version, check the privacy note, and send one test.
 
+**The same message can arrive twice**, because some browsers try again by themselves when a connection drops. Its `id` stays the same, so the script should ignore an `id` it already has.
+
 Each message holds the app's id and version, the stars, the kind, the comment and random numbers used once. `APP.context` can add a few words about the app, such as the level. **Never put anything about the person in it.** The form shows it, and people can untick it.
 
 ## Google sign-in and Apps Script
