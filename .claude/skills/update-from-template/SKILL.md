@@ -14,7 +14,7 @@ description: Compare an existing app with PWA-Template and bring over chosen imp
    | Group | Files | What to do |
    | --- | --- | --- |
    | Usually safe to add | `.github/`, `.claude/`, `CLAUDE.md`, `scripts/`, `eslint.config.js`, `.gitignore`, `package.json`, `docs/` | Add when missing. Merge by hand when present. Fit the checks to the app |
-   | Shared, but may differ on purpose | `kit.js`, `kit.css`, `working.js`, `working.css`, `beta.js`, `theme.js` | Find who uses each function. Move single improvements, not whole files |
+   | The shared kit | `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js` | If `npm run check:kit` passes, copy the newer kit as it is, and do what its changelog says. If the app still has an older kit of its own, follow `docs/moving-to-the-kit.md`, in its own pull request |
    | High risk | `sw.js`, `data.js`, all saving and upgrade code | Only with Jim's yes for that exact change, and an upgrade test from the published version |
    | The app's own | `version.js`, `manifest.webmanifest`, `index.html`, `app.js`, `styles.css`, icons, words | Never replace. Edit single lines when needed |
 
@@ -22,7 +22,7 @@ description: Compare an existing app with PWA-Template and bring over chosen imp
    - `version.js`: `id` never changes. Some apps' `id` differs from their folder name, because their information is saved under it. Look for fields only this app has.
    - `sw.js`: the offline copy's name, extra copies such as a photo reader, `config.js` handling, notifications, and addresses it must not touch.
    - `manifest.webmanifest`: the `id` must stay `"/repository-name/"`. Changing it makes phones see a different app.
-   - `kit.js`: different function names, `data-do` or `data-k` buttons, sign-in, admin roles, notes for one kind of person. Food Roulette, Fun Roulette and Needs List had none. Don't add it without a reason.
+   - `kit.js`: **never edit a kit file inside an app.** Everything an older kit did differently becomes a setting or the app's own code: `data-k` buttons, sign-in, admin roles, colors, icons. Food Roulette, Fun Roulette and Needs List had none. Don't add it without a reason.
    - Saving: find every storage name (`grep -nE "localStorage|indexedDB|store\.(get|set)"`). Existing names and shapes stay. `data.js` can't read them until someone writes steps for them.
    - Google sign-in and Apps Script apps: keep their policy addresses, `config.js`, and any inline styles Google needs.
 5. **Report to Jim:** what differs, what is this app's own, what could break, and a numbered list of suggestions with the benefit, risk and size of each. Say which you would leave out. **Wait for him to choose.**

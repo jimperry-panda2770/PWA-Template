@@ -25,12 +25,12 @@ You get the files, but not the settings. The first checks will show a red X. **T
 
 Do this for every new repository. Rules aren't copied from the template.
 
-1. Open **Settings**, then **Rules**, then **Rulesets**, then **New ruleset**, then **New branch ruleset**.
-2. Name it `Protect main`. Set **Enforcement status** to **Active**.
-3. Under **Target branches**, add the default branch.
-4. Turn on **Restrict deletions**, **Block force pushes** and **Require a pull request before merging**.
-5. Turn on **Require status checks to pass**, and add **All checks**. GitHub only offers it after the checks have run once.
-6. Leave the bypass list empty, then save.
+1. Save [protect-main.json](../.github/rulesets/protect-main.json) to your computer.
+2. In the new repository, open **Settings**, then **Rules**, then **Rulesets**.
+3. Choose **New ruleset**, then **Import a ruleset**, and pick that file.
+4. Check that it says **Active**, then choose **Create**. It blocks direct changes, force pushes and deleting `main`.
+5. After the checks have run once, edit it. Turn on **Require status checks to pass**, and add **All checks**. GitHub doesn't offer it before then.
+6. Leave the bypass list empty.
 
 ## 3. Turn on security features (You)
 

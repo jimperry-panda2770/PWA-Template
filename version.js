@@ -6,9 +6,9 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'pwa-template',
   name: 'PWA Starter',
-  version: '1.0.0',
+  version: '1.1.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.0.0',
+  template: '1.1.0',
   url: 'https://jimperry-panda2770.github.io/PWA-Template/',
 
   // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
@@ -25,10 +25,21 @@ self.APP = {
   // Thank outside sources here. Never say where information is stored.
   thanks: 'QR codes are drawn with QR Code Generator by Kazuhiko Arase, under the MIT License. The read aloud icon is by Microsoft, from Fluent System Icons, under the MIT License.',
 
+  // Settings for the shared kit. Every one is explained in docs/kit.md. Functions, such as context(), go in app.js instead,
+  // because this file is also sent between sw.js and the page, and functions can't be sent.
+  // The color themes. The first is the standard one. styles.css has the colors, and the swatch as .sw-name
+  looks: { indigo: 'Indigo', meadow: 'Meadow', sunset: 'Sunset', fantastic: 'Fantastic' },
+  // false: feedback carries no number that stays with a phone, so messages can't be tied together.
+  lastingNumber: false,
+
   // Shows the tester checklist from checks.js. Use false when Jim says the app is ready.
   testing: true,
 
   notes: [
+    { version: '1.1.0', date: 'December 30, 2026', main: 'The app looks for updates sooner.', items: [
+      'The app looks for an update when you come back after 10 minutes, not an hour.',
+      'The app now uses the kit that all our apps will share.'
+    ] },
     { version: '1.0.0', date: 'December 29, 2026', main: 'The first version.', items: [
       'Keep a simple list that works without a signal.',
       'Save a backup file, bring it back, or go back to an earlier copy.',

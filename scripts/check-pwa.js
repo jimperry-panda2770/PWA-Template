@@ -26,6 +26,8 @@ function tags(html, name) {
   return [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'gi'))].map(([, inside]) => Object.fromEntries([...inside.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)].map(m => [m[1].toLowerCase(), m[2] ?? m[3] ?? m[4] ?? ''])));
 }
 
+const hasFunction = x => typeof x === 'function' || (!!x && typeof x === 'object' && Object.values(x).some(hasFunction));
+
 function policy(html) {
   const meta = tags(html, 'meta').find(m => m['http-equiv']?.toLowerCase() === 'content-security-policy');
   if (!meta) return null;
@@ -53,6 +55,8 @@ function checkPwa(root, { repo = repoName(root), base = process.env.CHECK_BASE }
   check(notes.every((n, i) => !i || higher(notes[i - 1].version, n.version)), 'Notes are in order, newest first, with no repeats');
   const top = /^## \[?(\d+\.\d+\.\d+)\]?/m.exec(changelog)?.[1];
   check(top === app.version, 'CHANGELOG.md starts with the same version as version.js', `CHANGELOG.md has ${top}, version.js has ${app.version}`);
+
+  check(!hasFunction(app), 'version.js has no functions', 'sw.js has to send it to the page, and functions can’t be sent. Put them in the app’s own file, such as APP.context = () => …');
 
   /* Manifest */
   for (const field of ['id', 'name', 'short_name', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'icons']) check(manifest[field], `The manifest has ${field}`);

@@ -5,6 +5,22 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- **One shared kit for every app**, version 2.0.0: `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js` and `beta.js`. It joins the twelve kits in the live apps. It is never edited inside an app: differences are settings in `version.js` or code in the app's own files. `docs/kit.md` lists every setting, and how to move each app.
+- `npm run check:kit` compares an app's copy with the template. On GitHub it also asks the template which copies are real.
+- `docs/moving-to-the-kit.md`, for moving the live apps one at a time.
+- `.github/rulesets/protect-main.json`, to protect `main` by importing one file.
+- `saves.js`, unchanged from the live apps, with its own tests.
+
+### Changed
+- The app looks for an update after 10 minutes away, not once an hour.
+- The kit replaces the template's first version, which no app used. `about` is now `credits`, and colors and text size are part of the kit.
+
+### Saved data
+- No change to the list. The look is saved under the same name and in the same shape.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

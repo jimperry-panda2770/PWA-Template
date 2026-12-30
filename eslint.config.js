@@ -2,8 +2,8 @@
 // Finds mistakes in the code. Run with: npm run lint. The rules are listed here, so no extra packages are needed.
 const names = list => Object.fromEntries(list.split(/\s+/).map(name => [name, 'readonly']));
 
-const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver innerWidth innerHeight dispatchEvent File FileReader TextEncoder TextDecoder');
-const node = names('require module process __dirname console setTimeout clearTimeout setInterval clearInterval Buffer URL structuredClone');
+const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver NodeFilter innerWidth innerHeight dispatchEvent File FileReader TextEncoder TextDecoder');
+const node = names('require module process __dirname console setTimeout clearTimeout setInterval clearInterval Buffer URL structuredClone fetch AbortSignal');
 
 const rules = {
   'no-undef': 'error', 'no-unused-vars': ['error', { args: 'after-used', caughtErrors: 'all' }], 'no-redeclare': 'error', 'no-dupe-keys': 'error', 'no-dupe-args': 'error', 'no-dupe-else-if': 'error', 'no-duplicate-case': 'error',
@@ -27,11 +27,11 @@ module.exports = [
   { files: ['*.js', 'optional/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
   // The shared files are written as "const Working = …", so the app can use the name.
   { files: ['*.js', 'optional/**/*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
-  { files: ['working.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^Working$' }] } },
+  { files: ['working.js', 'saves.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(Working|Saves)$' }] } },
   { files: ['version.js'], rules: { strict: 'off' } },
   { files: ['sw.js'], languageOptions: { globals: names('importScripts') } },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
   // Browser tests hand some code to the page, so they use page names too.
-  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore Working') } } }
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore Working Saves') } } }
 ];
