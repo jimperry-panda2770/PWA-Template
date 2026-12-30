@@ -1,26 +1,35 @@
 'use strict';
 // The shared parts in kit.js, beta.js and the feedback form, which stays off until an address is set.
-const { test, expect, menu } = require('./site.js');
-const INBOX = 'https://feedback.example/exec';
-// Turns feedback on in this test's own copy of the app. The address is made up, and answered by the test.
-async function withInbox(site, page, answer) {
-  site.edit('version.js', /inbox: '[^']*'/, `inbox: '${INBOX}'`); site.edit('index.html', /connect-src 'self'[^;]*/, "connect-src 'self' https://feedback.example"); const got = [];
-  await page.context().route(`${INBOX}**`, route => { got.push(JSON.parse(route.request().postData())); const reply = answer?.(got.length); return reply === 'offline' ? route.abort() : route.fulfill({ json: reply ?? { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } }); }); return got;
+const http = require('node:http'), { test, expect, menu } = require('./site.js');
+
+/* Turns feedback on in this test's own copy of the app, and answers it from a small server on this computer.
+   A real server is needed: in WebKit, Playwright can't answer requests for a page that has a service worker. */
+async function withInbox(site, answer) {
+  const got = [], server = http.createServer((request, response) => {
+    let body = ''; request.on('data', part => { body += part; });
+    request.on('end', () => {
+      got.push(JSON.parse(body)); const reply = answer?.(got.length); if (reply === 'offline') { request.socket.destroy(); return; }
+      response.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', Connection: 'close' }); response.end(JSON.stringify(reply ?? { ok: true }));
+    });
+  });
+  await new Promise(done => server.listen(0, 'localhost', done)); servers.push(server); const inbox = `http://localhost:${server.address().port}`;
+  site.allow(inbox); site.edit('version.js', /inbox: '[^']*'/, `inbox: '${inbox}/exec'`); site.edit('index.html', /connect-src 'self'[^;]*/, `connect-src 'self' ${inbox}`); return got;
 }
+const servers = []; test.afterEach(() => { for (const s of servers.splice(0)) { s.closeAllConnections(); s.close(); } });
 
 test('feedback sends only what the form says', async ({ page, site }) => {
-  const got = await withInbox(site, page); await site.open(page); await menu(page, 'Feedback'); await expect(page.locator('#fb .seg span')).toHaveText(['Idea', 'Problem', 'Question', 'Comment']);
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await expect(page.locator('#fb .seg span')).toHaveText(['Idea', 'Problem', 'Question', 'Comment']);
   await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('#fb .err')).toHaveText('Tap a star or write a comment.'); expect(got).toEqual([]);
   await page.getByRole('radio', { name: '4 stars: Good' }).check(); await page.getByRole('radio', { name: 'Comment', exact: true }).check(); await page.getByRole('textbox', { name: 'Comment' }).fill('I like it'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('Sent. Thank you!');
   expect(got).toHaveLength(1); expect(Object.keys(got[0]).sort()).toEqual(['admin', 'app', 'comment', 'id', 'kind', 'phone', 'stars', 'version']); expect(got[0]).toMatchObject({ app: site.app.id, version: site.app.version, stars: 4, kind: 'Comment', comment: 'I like it\n\n[Screen: My list]', admin: false }); expect(got[0].phone).not.toBe(got[0].id);
 });
 
 test('the screen name is left out when the box is unticked', async ({ page, site }) => {
-  const got = await withInbox(site, page); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Short'); await page.getByRole('checkbox', { name: /Include where I was/ }).uncheck(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].comment).toBe('Short');
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Short'); await page.getByRole('checkbox', { name: /Include where I was/ }).uncheck(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].comment).toBe('Short');
 });
 
 test('feedback waits when there is no signal, and is sent once later', async ({ page, site, errors }) => {
-  const got = await withInbox(site, page, n => (n === 1 ? 'offline' : { ok: true })); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Later'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('It will be sent later');
+  const got = await withInbox(site, n => (n === 1 ? 'offline' : { ok: true })); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Later'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('It will be sent later');
   await page.reload(); await expect.poll(() => got.length).toBe(2); expect(got[1].id).toBe(got[0].id); await expect.poll(() => page.evaluate(id => localStorage.getItem(`${id}.outbox`), site.app.id)).toBe('[]'); await page.reload(); await page.locator('#main').waitFor(); expect(got).toHaveLength(2); errors.length = 0;
 });
 
@@ -55,7 +64,7 @@ test('tester marks are kept, and an issue stays on the device while feedback is 
 
 test('a reported issue is sent once feedback is on', async ({ page, site }) => {
   test.skip(!site.app.testing, 'This app isn’t in testing.');
-  const got = await withInbox(site, page); await site.open(page); await menu(page, 'Tester checklist'); await page.locator('#ksheet .chk').first().getByRole('button', { name: /^Issue/ }).click(); await page.getByLabel('What happened?').fill('Nothing happened'); await page.getByRole('button', { name: 'Send the issue' }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].kind).toBe('Problem'); expect(got[0].comment).toMatch(/^Test for version [\d.]+: .*\nWhat happened: Nothing happened$/s);
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Tester checklist'); await page.locator('#ksheet .chk').first().getByRole('button', { name: /^Issue/ }).click(); await page.getByLabel('What happened?').fill('Nothing happened'); await page.getByRole('button', { name: 'Send the issue' }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].kind).toBe('Problem'); expect(got[0].comment).toMatch(/^Test for version [\d.]+: .*\nWhat happened: Nothing happened$/s);
 });
 
 test('the app works without the optional parts', async ({ page, site }) => {

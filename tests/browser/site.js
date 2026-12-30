@@ -18,14 +18,17 @@ const test = base.test.extend({
 
   site: async ({ context, errors }, use) => {
     void errors;
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pwa-site-')), broken = new Set(), outside = [];
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pwa-site-')), broken = new Set(), outside = [], allowed = new Set();
     fs.cpSync(ROOT, root, { recursive: true, filter: from => !SKIP.test(path.relative(ROOT, from)) });
     const server = await serve({ getRoot: () => root, folder: FOLDER, answer: name => (broken.has(name) ? 500 : 0) });
-    // Nothing in a test may reach the internet. Any attempt is written down.
-    await context.route(url => !url.href.startsWith(new URL('/', server.url).href) && /^https?:/.test(url.href), route => { outside.push({ url: route.request().url(), body: route.request().postData() }); return route.abort(); });
+    // Nothing in a test may reach the internet. Any attempt is written down. In WebKit, a page with a service worker
+    // can get past this, but the app's own security policy still stops it, and the blocked request shows up as an error.
+    allowed.add(new URL(server.url).origin);
+    await context.route(url => !allowed.has(url.origin) && /^https?:/.test(url.href), route => { outside.push({ url: route.request().url(), body: route.request().postData() }); return route.abort(); });
 
     const site = {
       url: server.url, root, broken, outside, app: APP,
+      allow: origin => allowed.add(origin), // another server on this computer
       edit(name, from, to) { const file = path.join(root, name), text = fs.readFileSync(file, 'utf8'), next = text.replace(from, to); if (next === text) throw new Error(`Nothing changed in ${name}`); fs.writeFileSync(file, next); },
       // Publishes a new version, the way a release would.
       publish(version, main = 'Something new.') {
