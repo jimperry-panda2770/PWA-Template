@@ -5,7 +5,7 @@ For whoever moves the apps, one app and one pull request at a time. **This is no
 ## Steps
 
 1. Start a branch from the newest `main`. Note the published version.
-2. Copy `kit.js`, `kit.css`, `working.js` and `working.css` from PWA-Template. Add `back.js`, `back.css`, `vote.js` and `vote.css` too, except voting in Presence Billing. Copy `saves.js`, `beta.js` and `snapshot.js` only if the app uses them.
+2. Copy `kit.js`, `kit.css`, `working.js` and `working.css` from PWA-Template. Add `back.js`, `back.css`, `vote.js` and `vote.css` too, except voting in Presence Billing. Add `snapshot.js` too, except in Presence Billing. Copy `saves.js` and `beta.js` only if the app uses them.
 3. Add the settings from the table below to `version.js`.
 4. Move the app's own colors, and its `.sw-…` swatches, out of the old `kit.css` into the app's styles, as `--kit-…`. See "Colors" in [kit.md](kit.md).
 5. Change the app's own code where the table says so.
@@ -21,6 +21,7 @@ For whoever moves the apps, one app and one pull request at a time. **This is no
 - **Back button:** connect the app's screens with `Back.start`. See "The Back button" in [kit.md](kit.md).
 - **Feedback:** put `Kit.talkBtn()` on every screen, including setup, walkthroughs and sign-in, and on the pause screen of a game. Give `APP.context` the screen's name first.
 - **Light and dark:** use `Kit.MODES`, so the choices say System, Light and Dark. In a game with its own themes, only menus and pop-ups follow it.
+- **The picture:** add `snapshot.js`, except in Presence Billing. Mark the app's own fixed words `data-safe`, and test every screen with made-up private details. Only Vroom the vacuum, Jam Jar Tumble and the App list use `pictures: 'open'`. See "The picture for feedback" in [kit.md](kit.md).
 - **Voting** is already in the app. Keep its menu line, help topic and privacy words.
 
 - `credits`, `feedback`, `share` and the other actions keep their names.
@@ -58,7 +59,7 @@ In `index.html`, rename the dialog's id from `sheet` to `ksheet`, and in the gam
 | Family Chore Assignments | `lastingNumber: false`, `qr: 'qr.svg'`, `readParts: '.card,.kid'`, `icons` for any it draws itself | Has its own `theme.js` and look screen, so no `looks` |
 | 3D Print Requests | `lastingNumber: false`, `readParts: '.card,.kid'`, `icons` | It adds icons with `Object.assign(Kit.ICONS, …)`. That still works, but `icons` is tidier |
 | Timeline Mileage | `qr: 'qr.svg'` | Its saved trips are in IndexedDB. The kit doesn't touch them |
-| Vroom the vacuum | `grownUps` with `vote`, `APP.picture` with `snapshot.js`, `contextLabel: 'Include what I was playing'`, `readBox: '.card'`, `qr`, `--kit-update: fixed` | Already has `APP.context` and `grownmenu` |
+| Vroom the vacuum | `grownUps` with `vote`, `pictures: 'open'`, `APP.picture` with `snapshot.js`, `contextLabel: 'Include what I was playing'`, `readBox: '.card'`, `qr`, `--kit-update: fixed` | Already has `APP.context` and `grownmenu` |
 | My happy pet | `grownUps` with `vote` but not `feedback`, `qr`, `--kit-update: fixed` | Talks a lot: check every `speak` with no voice on the phone |
 | Jam Jar Tumble | `qr`, `--kit-update: fixed` | |
 | Huzzah Sudoku, Stardust 2048 | `qr`, `--kit-update: fixed` | `rooms.js` uses kit names too. Sudoku has its own text sizes (`data-z`) |

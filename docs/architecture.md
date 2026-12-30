@@ -35,7 +35,7 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | Themes | Remove `looks` from `version.js`, and delete `theme.js` and its lines. The app then follows the phone's light or dark setting |
 | `saves.js` | The starter app doesn't load it. See "saves.js or data.js?" in [kit.md](kit.md) |
 | Voting | Delete `vote.js`, `vote.css` and their lines. It only shows while feedback has an address |
-| `snapshot.js` | The starter app doesn't load it. See `APP.picture` in [kit.md](kit.md) |
+| `snapshot.js` | The picture for feedback. See "The picture for feedback" in [kit.md](kit.md) |
 | Walkthrough | Remove `STEPS`, `walk` and the two lines that use them |
 | `kit.js` | Possible, but `app.js` and `beta.js` use it. You would write your own sheets, help and update messages. Keep the rules in [Updates](#updates) |
 | `optional/idb-store.js` | It is already left out |

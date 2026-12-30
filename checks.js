@@ -3,6 +3,11 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.3.0': [
+    ['picture', 'Add something to the list, then tap the speech bubble. Tap the small picture.', 'It shows the screen you were on. What you typed is covered by plain bars. If the speech bubble isn’t there, feedback is off in this app.'],
+    ['picture-box', 'In <b>Feedback</b>, look at the box beside <b>Add this picture of the screen</b>.', 'It isn’t ticked until you tick it.'],
+    ['picture-menu', 'Tap <b>Menu</b>, then the speech bubble at the top of it. Tap the small picture.', 'It shows the menu, with its words easy to read.']
+  ],
   '1.2.0': [
     ['back-close', 'Tap <b>Menu</b>, then press your phone’s Back button.', 'The menu closes, and the app stays open.'],
     ['back-leave', 'On the main screen, press Back once and wait a few seconds. Then press Back twice.', 'The first press says to press Back again to leave. Two presses in a row leave the app.'],
