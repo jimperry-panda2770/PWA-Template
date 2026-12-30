@@ -1,0 +1,41 @@
+// The ONE file to change for every update: raise "version" and add a note at the TOP of the list.
+// "main" is the one line people see when an update is ready. "items" is the full list, shown under What's new.
+// Add the same version to the top of CHANGELOG.md. The checks fail if the two don't match.
+// This file is also read by sw.js, so it must stay plain: no page code in here.
+self.APP = {
+  // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
+  id: 'pwa-template',
+  name: 'PWA Starter',
+  version: '1.0.0',
+  // The template version this app was last matched with. The update-from-template skill changes it.
+  template: '1.0.0',
+  url: 'https://jimperry-panda2770.github.io/PWA-Template/',
+
+  // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
+  // To turn it on, see "Feedback" in docs/architecture.md. It needs Jim's approval.
+  inbox: '',
+  // Every outside address this app may contact. It must match connect-src in index.html exactly.
+  hosts: [],
+
+  // The page that lists all our apps. Blank hides the link. Leave it blank for a private app.
+  more: 'https://jimperry-panda2770.github.io/app-list/',
+  // Shows the share button and QR code. Use false for a private app.
+  share: true,
+  invite: 'Try PWA Starter, a simple list that works without a signal.',
+  // Thank outside sources here. Never say where information is stored.
+  thanks: 'QR codes are drawn with QR Code Generator by Kazuhiko Arase, under the MIT License. The read aloud icon is by Microsoft, from Fluent System Icons, under the MIT License.',
+
+  // Shows the tester checklist from checks.js. Use false when Jim says the app is ready.
+  testing: true,
+
+  notes: [
+    { version: '1.0.0', date: 'December 29, 2026', main: 'The first version.', items: [
+      'Keep a simple list that works without a signal.',
+      'Save a backup file, bring it back, or go back to an earlier copy.',
+      'Choose from four color themes with light, dark and high contrast, and four text sizes.',
+      'Help with a search box, a short walkthrough and read aloud.',
+      'Share the app with a link or a QR code.',
+      'Updates wait until you say yes.'
+    ] }
+  ]
+};

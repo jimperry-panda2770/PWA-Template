@@ -1,0 +1,16 @@
+'use strict';
+// What testers should try in each version. Optional: only used while "testing" is true in version.js.
+// Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
+// Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
+APP.tests = {
+  '1.0.0': [
+    ['add', 'Type something in <b>Add to the list</b> and tap <b>Add</b>.', 'It shows at the bottom of the list.'],
+    ['done', 'Tap an item to check it off. Close the app completely and open it again.', 'The item is still there, and still checked.'],
+    ['offline', 'Turn on airplane mode and open the app from its icon.', 'It opens, and your list is there.'],
+    ['backup', 'Tap <b>Menu</b>, <b>Backup</b>, then <b>Save a backup file</b>. Delete an item, then use <b>Bring back a backup file</b>.', 'The deleted item is back.'],
+    ['copy', 'In <b>Backup</b>, look for <b>Earlier copies on this device</b> and tap <b>Bring back</b>.', 'It asks first, then shows the list as it was.'],
+    ['look', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Try each theme, <b>Dark</b>, <b>High contrast</b> and <b>Largest</b>.', 'Everything is easy to read and nothing is cut off.'],
+    ['help', 'Tap the question mark and search for “backup”.', 'Only the topics about backups are listed.'],
+    ['share', 'Tap <b>Menu</b>, then <b>Share</b>. Point another phone at the code.', 'The app opens on the other phone.']
+  ]
+};
