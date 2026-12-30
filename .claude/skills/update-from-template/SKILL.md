@@ -14,7 +14,7 @@ description: Compare an existing app with PWA-Template and bring over chosen imp
    | Group | Files | What to do |
    | --- | --- | --- |
    | Usually safe to add | `.github/`, `.claude/`, `CLAUDE.md`, `scripts/`, `eslint.config.js`, `.gitignore`, `package.json`, `docs/` | Add when missing. Merge by hand when present. Fit the checks to the app |
-   | The shared kit | `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js` | If `npm run check:kit` passes, copy the newer kit as it is, and do what its changelog says. If the app still has an older kit of its own, follow `docs/moving-to-the-kit.md`, in its own pull request |
+   | The shared kit | `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js`, `back.js`, `back.css`, `vote.js`, `vote.css`, `snapshot.js` | If `npm run check:kit` passes, copy the newer kit as it is, and do what its changelog says. If the app still has an older kit of its own, follow `docs/moving-to-the-kit.md`, in its own pull request |
    | High risk | `sw.js`, `data.js`, all saving and upgrade code | Only with Jim's yes for that exact change, and an upgrade test from the published version |
    | The app's own | `version.js`, `manifest.webmanifest`, `index.html`, `app.js`, `styles.css`, icons, words | Never replace. Edit single lines when needed |
 

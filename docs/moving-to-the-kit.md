@@ -5,7 +5,7 @@ For whoever moves the apps, one app and one pull request at a time. **This is no
 ## Steps
 
 1. Start a branch from the newest `main`. Note the published version.
-2. Copy `kit.js`, `kit.css`, `working.js` and `working.css` from PWA-Template. Copy `saves.js` and `beta.js` only if the app uses them.
+2. Copy `kit.js`, `kit.css`, `working.js` and `working.css` from PWA-Template. Add `back.js`, `back.css`, `vote.js` and `vote.css` too, except voting in Presence Billing. Copy `saves.js`, `beta.js` and `snapshot.js` only if the app uses them.
 3. Add the settings from the table below to `version.js`.
 4. Move the app's own colors, and its `.sw-…` swatches, out of the old `kit.css` into the app's styles, as `--kit-…`. See "Colors" in [kit.md](kit.md).
 5. Change the app's own code where the table says so.
@@ -17,6 +17,11 @@ For whoever moves the apps, one app and one pull request at a time. **This is no
 **Never change** the app's `id`, or the names it saves under. The kit keeps the names the old kits used: `stars`, `phone`, `outbox`, `version`, `look`, `tasks` and `used`.
 
 ## In every app
+
+- **Back button:** connect the app's screens with `Back.start`. See "The Back button" in [kit.md](kit.md).
+- **Feedback:** put `Kit.talkBtn()` on every screen, including setup, walkthroughs and sign-in, and on the pause screen of a game. Give `APP.context` the screen's name first.
+- **Light and dark:** use `Kit.MODES`, so the choices say System, Light and Dark. In a game with its own themes, only menus and pop-ups follow it.
+- **Voting** is already in the app. Keep its menu line, help topic and privacy words.
 
 - `credits`, `feedback`, `share` and the other actions keep their names.
 - "Updated to version X" now also says the main change.
@@ -45,15 +50,15 @@ In `index.html`, rename the dialog's id from `sheet` to `ksheet`, and in the gam
 | Family Chore Assignments | `lastingNumber: false`, `qr: 'qr.svg'`, `readParts: '.card,.kid'`, `icons` for any it draws itself | Has its own `theme.js` and look screen, so no `looks` |
 | 3D Print Requests | `lastingNumber: false`, `readParts: '.card,.kid'`, `icons` | It adds icons with `Object.assign(Kit.ICONS, …)`. That still works, but `icons` is tidier |
 | Timeline Mileage | `qr: 'qr.svg'` | Its saved trips are in IndexedDB. The kit doesn't touch them |
-| Vroom the vacuum | `contextLabel: 'Include what I was playing'`, `readBox: '.card'`, `qr`, `--kit-update: fixed` | Already has `APP.context` and `grownmenu` |
-| My happy pet | `qr`, `--kit-update: fixed` | Talks a lot: check every `speak` with no voice on the phone |
+| Vroom the vacuum | `grownUps` with `vote`, `APP.picture` with `snapshot.js`, `contextLabel: 'Include what I was playing'`, `readBox: '.card'`, `qr`, `--kit-update: fixed` | Already has `APP.context` and `grownmenu` |
+| My happy pet | `grownUps` with `vote` but not `feedback`, `qr`, `--kit-update: fixed` | Talks a lot: check every `speak` with no voice on the phone |
 | Jam Jar Tumble | `qr`, `--kit-update: fixed` | |
 | Huzzah Sudoku, Stardust 2048 | `qr`, `--kit-update: fixed` | `rooms.js` uses kit names too. Sudoku has its own text sizes (`data-z`) |
 | Post 10 Bingo | `qr`, `icons` (person, play, horn, ear, cards) | Has no `kit.css` yet. Replace `onClose = …` with `Kit.whenClosed(…)`, and `self.onQuiet` and `self.onHush` with `APP.hushed` |
 | Chore Pay | `buttons: 'k'`, `offline: false`, `looks` (green first), `fixed` | `careful`, `also` and `checks` stay in the app's file |
 | Print List | `buttons: 'k'`, `offline: false`, `icons` | Has its own look screen. Move its `.starline`, print and contrast styles to `style.css` |
 | Presence Billing | `buttons: 'k'`, `offline: false`, `looks`, `fixed`, `icons` | In testing: only its own chat moves it. Move the styles that undo its own rules to `style.css` |
-| Food Roulette, Fun Roulette, Needs List | | These never had a kit. Moving them means replacing their own sheets, help and updates, which is a bigger job. Do them last, or not at all |
+| Food Roulette, Fun Roulette, Needs List | | These never had a kit. Moving them means replacing their own sheets, help and updates, which is a bigger job. For now they take only `back.js` and `back.css`, and the other changes in their own code |
 
 **A privacy point to settle in Chore Pay, Print List and Presence Billing:** their feedback already sends a random number that stays with the phone, but the form doesn't say so. With the shared kit it does. Use `lastingNumber: false` if they shouldn't send one.
 

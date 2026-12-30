@@ -8,8 +8,8 @@ const CACHE = PREFIX + APP.version;
 
 // Every file the app needs without a signal. The checks fail if one is missing or misspelled.
 const FILES = [
-  './', 'index.html', 'styles.css', 'kit.css', 'working.css',
-  'version.js', 'theme.js', 'data.js', 'model.js', 'working.js', 'qrcode.js', 'kit.js', 'checks.js', 'beta.js', 'app.js',
+  './', 'index.html', 'styles.css', 'kit.css', 'working.css', 'back.css', 'vote.css',
+  'version.js', 'theme.js', 'data.js', 'model.js', 'working.js', 'qrcode.js', 'kit.js', 'back.js', 'vote.js', 'checks.js', 'beta.js', 'app.js',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
 ];
 

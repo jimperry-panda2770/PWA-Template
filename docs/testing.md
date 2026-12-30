@@ -25,6 +25,7 @@ There is no build, so "production build" means: serve the real files in a folder
 | `app.spec.js` | Using the app, help, walkthrough, colors, keyboard, touch |
 | `data.spec.js` | Old lists upgraded, damage, backups, two windows, full storage |
 | `kit.spec.js`, `working.spec.js`, `saves.spec.js` | The shared kit and its settings, feedback, read aloud, tester checklist |
+| `feedback.spec.js`, `back.spec.js` | Feedback on top of any screen, the stars, the picture, voting, and the phone's Back button |
 | `idb.spec.js` | The optional IndexedDB file |
 | `layout.spec.js` | Five screen sizes, largest text, accessibility in each theme |
 | `offline.spec.js` | Offline files, reloading without a signal, whether it can be installed |

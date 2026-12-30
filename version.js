@@ -6,9 +6,9 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'pwa-template',
   name: 'PWA Starter',
-  version: '1.1.0',
+  version: '1.2.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.1.0',
+  template: '1.2.0',
   url: 'https://jimperry-panda2770.github.io/PWA-Template/',
 
   // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
@@ -36,6 +36,12 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.2.0', date: 'December 30, 2026', main: 'Your phone’s Back button works inside the app.', items: [
+      'Back closes what’s open, and asks before you lose something you typed. On the main screen, press it twice to leave.',
+      'Light and dark now shows three choices: System, Light and Dark. System follows your phone.',
+      'When feedback is on, a speech bubble is on every screen. Feedback opens on top, so you don’t lose your place, and you can send another.',
+      'The five rating stars always stay on one row.'
+    ] },
     { version: '1.1.0', date: 'December 30, 2026', main: 'The app looks for updates sooner.', items: [
       'The app looks for an update when you come back after 10 minutes, not an hour.',
       'The app now uses the kit that all our apps will share.'

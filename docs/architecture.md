@@ -9,7 +9,7 @@ There is no framework and no build step. What is in the repository is exactly wh
 3. `app.js` draws the screen.
 4. `kit.js` starts `sw.js`, which keeps the app's files on the device and looks for updates.
 
-Scripts are plain files loaded in order. Each one makes a single shared name: `APP`, `Data`, `Model`, `Working`, `Kit` and `Beta`.
+Scripts are plain files loaded in order. Each one makes a single shared name: `APP`, `Data`, `Model`, `Working`, `Kit`, `Back`, `Vote` and `Beta`.
 
 ## The files
 
@@ -20,7 +20,7 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | `version.js` | Version, name, addresses and notes. Also read by `sw.js` | Yes, the values |
 | `data.js` | Saves safely, and handles backups and earlier copies | Rarely. Every rule in it protects people |
 | `sw.js` | Offline use and updates | Only the `FILES` list |
-| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js` | The kit our apps share | **Never inside an app.** Use settings. See [kit.md](kit.md) |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js`, `back.js`, `back.css`, `vote.js`, `vote.css`, `snapshot.js` | The kit our apps share | **Never inside an app.** Use settings. See [kit.md](kit.md) |
 
 **Adding a file:** add it to `index.html` **and** to `FILES` in `sw.js`. The checks fail if you forget one. Use addresses without a slash at the start, because the app lives in a folder.
 
@@ -34,6 +34,8 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | More of our apps | Set `more: ''` |
 | Themes | Remove `looks` from `version.js`, and delete `theme.js` and its lines. The app then follows the phone's light or dark setting |
 | `saves.js` | The starter app doesn't load it. See "saves.js or data.js?" in [kit.md](kit.md) |
+| Voting | Delete `vote.js`, `vote.css` and their lines. It only shows while feedback has an address |
+| `snapshot.js` | The starter app doesn't load it. See `APP.picture` in [kit.md](kit.md) |
 | Walkthrough | Remove `STEPS`, `walk` and the two lines that use them |
 | `kit.js` | Possible, but `app.js` and `beta.js` use it. You would write your own sheets, help and update messages. Keep the rules in [Updates](#updates) |
 | `optional/idb-store.js` | It is already left out |

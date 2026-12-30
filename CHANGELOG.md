@@ -5,6 +5,26 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.2.0] - 2026-12-30
+
+### Added
+- **Shared kit 2.1.0.** Apps on kit 2.0.0 keep working, and get the parts below when they take the new one.
+- `back.js` and `back.css`: the phone's Back button, from Presence Billing. It closes pop-ups, asks before something typed is lost, and needs a second press to leave. It also works in an app without `kit.js`.
+- `vote.js` and `vote.css`: voting on ideas, unchanged from the live apps.
+- `snapshot.js`: the picture of the screen, unchanged from Vroom the vacuum. Off unless an app gives `APP.picture`.
+- `Kit.talkBtn()`: the speech bubble, for an app's own screens. The kit puts it on every sheet by itself.
+- `npm run check:kit` also checks `back` and `vote` files in an app without `kit.js`.
+
+### Changed
+- Feedback opens in a window of its own, `#kfeed`, on top of the sheet, so nothing half typed is lost. Afterward it offers **Send another**. A tap outside doesn't close it once something is typed.
+- App details go in the message's `details`, not at the end of the comment, and star-only ratings can have them too. The App Feedback script already accepts this.
+- The light and dark choices are **System**, Light and Dark. What people chose is kept.
+- The five rating stars never wrap. They get smaller.
+- In children's games, feedback doesn't go behind the grown-ups question any more, and voting does.
+
+### Saved data
+- No change to the list. Voting adds `voter`, `votes`, `votes.draft`, `votes.wait` and `ideas` under the app's own name, the same names the live apps use.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
