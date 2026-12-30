@@ -48,7 +48,8 @@ test('tester marks are kept, and an issue stays on the device while feedback is 
   test.skip(!site.app.testing || !!site.app.inbox, 'This app isn’t in testing, or has feedback turned on.');
   await site.open(page); await menu(page, 'Tester checklist'); const first = page.locator('#ksheet .chk').first(); await first.getByRole('button', { name: /^Looks good/ }).click(); await expect(first).toHaveClass(/is-good/); const second = page.locator('#ksheet .chk').nth(1); await second.getByRole('button', { name: /^Issue/ }).click();
   await page.getByRole('button', { name: 'Save the issue' }).click(); await expect(page.locator('#bi .err')).toContainText('Write a few words'); await page.getByLabel('What happened?').fill('It <b>vanished</b>'); await page.getByRole('button', { name: 'Save the issue' }).click(); await expect(second).toContainText('You reported: It <b>vanished</b>');
-  await page.reload(); await menu(page, 'Tester checklist'); await expect(first).toHaveClass(/is-good/); await expect(second).toHaveClass(/is-issue/); await second.getByRole('button', { name: /^Works now/ }).click(); await expect(second).toHaveClass(/is-good/);
+  // With everything in the newest version marked, the checklist opens the next version that has something left. So open the newest again.
+  await page.reload(); await menu(page, 'Tester checklist'); const newest = page.locator('#ksheet details[data-v]').first(); if (await newest.getAttribute('open') === null) await newest.locator('summary').click(); await expect(first).toHaveClass(/is-good/); await expect(second).toHaveClass(/is-issue/); await second.getByRole('button', { name: /^Works now/ }).click(); await expect(second).toHaveClass(/is-good/);
 });
 
 test('a reported issue is sent once feedback is on', async ({ page, site }) => {
@@ -116,4 +117,12 @@ test('an app without looks keeps its own colors', async ({ page, site }) => { si
 test('nothing is spoken when the only voices are on the internet', async ({ page, site }) => {
   await page.addInitScript(() => { self.said = 0; const fake = { getVoices: () => [{ name: 'Far', lang: 'en-US', localService: false, default: true }], speak: () => { self.said++; }, cancel() {}, addEventListener() {} }; Object.defineProperty(self, 'speechSynthesis', { get: () => fake }); });
   await site.open(page); expect(await page.evaluate(() => [Kit.speak('Hello'), self.said])).toEqual([false, 0]); await expect(page.locator('html')).toHaveAttribute('data-voice', 'no'); await expect(page.getByRole('button', { name: 'Read this screen aloud' })).toBeHidden();
+});
+
+test('Help search looks at the words people see, not at how they are written', async ({ page, site }) => {
+  await site.open(page); await page.evaluate(() => { APP.helpExtra = [['Salt &amp; pepper', ['Made <strong class="quagga">bold</strong> with<br>care.']], ['Odd one', ['<img src="missing.png" alt="" onerror="self.ran = 1">Okapi']]]; Kit.help([['Plain', ['Nothing here.']]]); });
+  const box = page.getByRole('searchbox'), list = page.locator('#hl');
+  await box.fill('salt & pepper'); await expect(list).toContainText('Salt & pepper'); await box.fill('made bold'); await expect(list).toContainText('Made bold');
+  for (const hidden of ['quagga', 'strong', 'amp;', 'onerror']) { await box.fill(hidden); await expect(page.locator('#hn'), hidden).toBeVisible(); }
+  expect(await page.evaluate(() => self.ran)).toBeUndefined();
 });

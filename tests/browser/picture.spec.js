@@ -34,6 +34,7 @@ test('an app that shows nothing private can leave the picture open, and closed s
 
 test('the form explains the picture, and sends it only when ticked', async ({ page, site }, info) => {
   const got = await start(page, site); await page.locator('header [aria-label=Feedback]').click(); const form = page.locator('#kfeed'); await expect(form).toContainText('Words and photos are covered.'); await expect(form).toContainText('Add the picture only if it helps show what you’re telling us about.'); await expect(form.getByRole('checkbox', { name: /Add this picture/ })).not.toBeChecked();
+  const size = await form.locator('.thumb').boundingBox(); expect(Math.min(size.width, size.height), 'the small picture is big enough for a finger').toBeGreaterThanOrEqual(44);
   const src = await form.locator('.thumb img').getAttribute('src'); fs.writeFileSync(path.join(info.outputDir, '..', `picture-${info.project.name}.jpg`), Buffer.from(src.split(',')[1], 'base64'));
   await page.getByRole('textbox', { name: 'Comment' }).fill('Look at this'); await form.getByRole('checkbox', { name: /Add this picture/ }).check(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].picture).toBe(src); expect(src.length).toBeLessThanOrEqual(45000); await expect.poll(() => saved(page, `${site.app.id}.outbox`)).toEqual([]); // emptied a moment after the answer comes back
 });
