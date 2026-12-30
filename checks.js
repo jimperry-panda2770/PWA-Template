@@ -3,6 +3,11 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.2.0': [
+    ['back-close', 'Tap <b>Menu</b>, then press your phone’s Back button.', 'The menu closes, and the app stays open.'],
+    ['back-leave', 'On the main screen, press Back once and wait a few seconds. Then press Back twice.', 'The first press says to press Back again to leave. Two presses in a row leave the app.'],
+    ['system', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Look under Light or dark.', 'The choices are System, Light and Dark. System follows your phone.']
+  ],
   '1.1.0': [
     ['look', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Change the theme and text size, close the app and open it again.', 'Your choices are still there.'],
     ['about', 'Tap <b>Menu</b>, then <b>About this app</b>.', 'It names Jim Perry, then Claude, with a button to our other apps.'],

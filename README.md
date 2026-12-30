@@ -59,7 +59,8 @@ version.js  CHANGELOG.md                     the version, and what changed
 manifest.webmanifest  icon-*.png             the name and icon on the Home Screen
 data.js  sw.js                               safe saving, offline use and updates
 kit.js  kit.css  working.js  working.css     the shared kit: never edited inside an app
-saves.js  beta.js                            also in the kit: simple saving, tester checklist
+saves.js  beta.js  snapshot.js               also in the kit: simple saving, tester checklist, a picture for feedback
+back.js  back.css  vote.js  vote.css         also in the kit: the Back button, voting on ideas
 theme.js  checks.js  qrcode.js               optional: colors, tester lists, QR code
 optional/idb-store.js                        optional: IndexedDB, for photos and large amounts
 scripts/  tests/                             checks and tests, never downloaded by people

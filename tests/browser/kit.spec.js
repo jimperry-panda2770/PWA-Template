@@ -1,31 +1,16 @@
 'use strict';
 // The shared parts in kit.js, beta.js and the feedback form, which stays off until an address is set.
-const http = require('node:http'), { test, expect, menu } = require('./site.js');
-
-/* Turns feedback on in this test's own copy of the app, and answers it from a small server on this computer.
-   A real server is closer to real life than having Playwright answer for it. */
-async function withInbox(site, answer) {
-  const got = [], server = http.createServer((request, response) => {
-    let body = ''; request.on('data', part => { body += part; });
-    request.on('end', () => {
-      got.push(JSON.parse(body)); const reply = answer?.(got.length); if (reply === 'offline') { request.socket.destroy(); return; }
-      response.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', Connection: 'close' }); response.end(JSON.stringify(reply ?? { ok: true }));
-    });
-  });
-  await new Promise(done => server.listen(0, 'localhost', done)); servers.push(server); const inbox = `http://localhost:${server.address().port}`;
-  site.allow(inbox); site.edit('version.js', /inbox: '[^']*'/, `inbox: '${inbox}/exec'`); site.edit('index.html', /connect-src 'self'[^;]*/, `connect-src 'self' ${inbox}`); return got;
-}
-const servers = []; test.afterEach(() => { for (const s of servers.splice(0)) { s.closeAllConnections(); s.close(); } });
+const { test, expect, menu } = require('./site.js'), { withInbox } = require('./inbox.js');
 
 test('feedback sends only what the form says', async ({ page, site }) => {
   const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await expect(page.locator('#fb .seg span')).toHaveText(['Idea', 'Problem', 'Question', 'Comment']);
   await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('#fb .err')).toHaveText('Tap a star or write a comment.'); expect(got).toEqual([]);
   await page.getByRole('radio', { name: '4 stars: Good' }).check(); await page.getByRole('radio', { name: 'Comment', exact: true }).check(); await page.getByRole('textbox', { name: 'Comment' }).fill('I like it'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('Sent. Thank you!');
-  expect(got).toHaveLength(1); expect(Object.keys(got[0]).sort()).toEqual(['admin', 'app', 'comment', 'id', 'kind', 'phone', 'stars', 'version']); expect(got[0]).toMatchObject({ app: site.app.id, version: site.app.version, stars: 4, kind: 'Comment', comment: 'I like it\n\n[Screen: My list]', admin: false }); expect(got[0].phone).not.toBe(got[0].id);
+  expect(got).toHaveLength(1); expect(Object.keys(got[0]).sort()).toEqual(['admin', 'app', 'comment', 'details', 'id', 'kind', 'phone', 'stars', 'version']); expect(got[0]).toMatchObject({ app: site.app.id, version: site.app.version, stars: 4, kind: 'Comment', comment: 'I like it', details: 'Screen: My list', admin: false }); expect(got[0].phone).not.toBe(got[0].id);
 });
 
 test('the screen name is left out when the box is unticked', async ({ page, site }) => {
-  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Short'); await page.getByRole('checkbox', { name: /Include where I was/ }).uncheck(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].comment).toBe('Short');
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Short'); await page.getByRole('checkbox', { name: /Include where I was/ }).uncheck(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].comment).toBe('Short'); expect(got[0]).not.toHaveProperty('details');
 });
 
 test('feedback waits when there is no signal, and is sent once later', async ({ page, site, errors }) => {
@@ -77,12 +62,12 @@ test('the app works without the optional parts', async ({ page, site }) => {
 
 /* ---------- Settings: how apps differ without changing the kit ---------- */
 const setting = (site, text) => site.edit('version.js', "self.APP = {\n", `self.APP = {\n  ${text}\n`);
-const send = async (page, words) => { await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill(words); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('Sent.'); await page.locator('dialog.working').click(); await expect(page.locator('dialog.working')).toBeHidden(); };
+const send = async (page, words) => { await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill(words); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('Sent.'); await page.locator('dialog.working').click(); await expect(page.locator('dialog.working')).toBeHidden(); await page.locator('#kfeed').getByRole('button', { name: 'Done' }).click(); await expect(page.locator('#ksheet .menu')).toBeVisible(); await page.keyboard.press('Escape'); }; // back on the menu it was opened from
 
 test('lastingNumber decides whether messages can be seen as one phone’s, and the form says so', async ({ page, site }) => {
   const got = await withInbox(site); await site.open(page); await send(page, 'One'); await send(page, 'Two'); expect(got[0].phone).not.toBe(got[1].phone); expect(await page.evaluate(id => localStorage.getItem(`${id}.phone`), site.app.id)).toBeNull();
   site.edit('version.js', 'lastingNumber: false', 'lastingNumber: true'); await page.evaluate(async () => { for (const n of await caches.keys()) await caches.delete(n); for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }); await page.reload(); await page.locator('#main').waitFor();
-  await menu(page, 'Feedback'); await expect(page.locator('#fb')).toContainText('a random number for this device'); await page.keyboard.press('Escape'); await send(page, 'Three'); await send(page, 'Four'); expect(got[2].phone).toBe(got[3].phone); expect(got[2].phone).not.toBe(got[1].phone);
+  await menu(page, 'Feedback'); await expect(page.locator('#fb')).toContainText('a random number for this device'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await send(page, 'Three'); await send(page, 'Four'); expect(got[2].phone).toBe(got[3].phone); expect(got[2].phone).not.toBe(got[1].phone);
 });
 
 test('the grown-ups question guards the buttons an app chooses, and links can’t get around it', async ({ page, site }) => {

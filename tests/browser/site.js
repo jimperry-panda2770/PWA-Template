@@ -53,7 +53,7 @@ const test = base.test.extend({
 });
 
 const saved = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
-const menu = async (page, name) => { await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.locator('#ksheet').getByRole('button', { name }).click(); };
+const menu = async (page, name) => { await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.locator('#ksheet .menu').getByRole('button', { name }).click(); }; // a line in the menu, not the speech bubble above it
 const addItem = async (page, text) => { await page.getByLabel('Add to the list').fill(text); await page.getByRole('button', { name: 'Add', exact: true }).click(); };
 
 module.exports = { test, expect: base.expect, APP, ROOT, FOLDER, saved, menu, addItem };

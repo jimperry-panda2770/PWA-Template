@@ -2,9 +2,10 @@
 /* The starter app: a simple list. Replace this file with your own app, and keep the pieces you need.
    Each part marked "Optional" can be removed on its own. See "What is optional" in docs/architecture.md. */
 {
-  const { $, esc, ACTIONS, open, close, ask, row, toast, say, icon, store } = Kit; // the shared kit. See docs/kit.md
+  const { $, esc, ACTIONS, open, close, ask, row, toast, say, icon, store, talkBtn } = Kit; // the shared kit. See docs/kit.md
   const data = Data.create(Model, { appVersion: APP.version });
   const main = $('#app');
+  const voting = !!APP.inbox && typeof Vote === 'object'; // Optional: voting needs vote.js and a feedback address
   let loaded = data.load(), state = loaded.state;
 
   // Builds page parts from plain text. What people type is always added this way, never as HTML.
@@ -25,7 +26,7 @@
   }
 
   /* ---------- Screens ---------- */
-  const header = () => `<header class="top"><b>${esc(APP.name)}</b><button type="button" data-do="help" aria-label="Help">${icon('help')}</button><button type="button" data-do="menu" aria-label="Menu">${icon('more')}</button></header>`;
+  const header = () => `<header class="top"><b>${esc(APP.name)}</b>${talkBtn()}<button type="button" data-do="help" aria-label="Help">${icon('help')}</button><button type="button" data-do="menu" aria-label="Menu">${icon('more')}</button></header>`;
 
   function draw() {
     if (!state) { drawTrouble(); return; }
@@ -107,9 +108,9 @@
   ACTIONS.erase = () => ask('Erase everything?', 'Your list and its earlier copies on this device will be gone. This can’t be undone unless you saved a backup file.', 'Erase everything', () => { state = data.eraseEverything(); loaded = { status: 'new', state }; draw(); toast('Everything was erased.'); }, { danger: true });
 
   /* ---------- Menu ---------- */
-  ACTIONS.menu = () => open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${APP.looks ? row('look', 'Colors and text size', 'look') : ''}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${APP.share ? row('share', 'Share', 'share') : ''}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${APP.more ? row('apps', 'More of our apps', 'apps') : ''}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`);
+  ACTIONS.menu = () => open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${APP.looks ? row('look', 'Colors and text size', 'look') : ''}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${voting ? Vote.mark(row('talk', 'Vote on ideas', 'vote')) : ''}${APP.share ? row('share', 'Share', 'share') : ''}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${APP.more ? row('apps', 'More of our apps', 'apps') : ''}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`);
 
-  ACTIONS.privacy = () => open('Privacy', `<p>Your list, settings and earlier copies stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? 'If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, the screen you were on. It never includes your list, a name or an email.' + (APP.lastingNumber === false ? '' : ' A random number shows which messages came from the same device.') : 'Nothing you enter is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your list, so save a backup file now and then.</p>`);
+  ACTIONS.privacy = () => open('Privacy', `<p>Your list, settings and earlier copies stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? 'If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, the screen you were on. It never includes your list, a name or an email.' + (APP.lastingNumber === false ? '' : ' A random number shows which messages came from the same device.') + (voting ? ` ${Vote.privacy}` : '') : 'Nothing you enter is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your list, so save a backup file now and then.</p>`);
 
   /* ---------- Help and the first-use walkthrough ---------- */
   const HELP = [
@@ -117,7 +118,10 @@
     ['Keep your list safe', ['Your list is only on this device. Tap <b>Menu</b>, then <b>Backup</b>, to save a backup file.', 'The app keeps up to three earlier copies by itself: before an update changes how the list is saved, and before a backup is brought back.']],
     ['Use it without a signal', ['After you’ve opened the app once with a signal, it works without one.']],
     ['Updates', ['A message shows when an update is ready. Nothing changes while the app is open unless you tap <b>Update now</b>.', 'If you choose <b>Later</b>, the update may finish after you close the app. The app then says which version you have.']],
-    ['Colors, text size and read aloud', ['Tap <b>Menu</b>, then <b>Colors and text size</b>.', 'The letter A with sound waves reads the screen to you. It only shows if your device has its own voice.']],
+    ['The Back button', ['Your phone’s Back button closes what’s open. If you typed something there, it asks first. On the main screen, press it twice to leave.']],
+    ...(APP.inbox ? [['Feedback', ['Tap the speech bubble on any screen. It opens on top, so you don’t lose your place.']]] : []),
+    ...(voting ? [Vote.topic('Open <b>Menu</b>, then <b>Vote on ideas</b>.')] : []),
+    ['Colors, text size and read aloud', ['Tap <b>Menu</b>, then <b>Colors and text size</b>. For light and dark, <b>System</b> follows your phone.', 'The letter A with sound waves reads the screen to you. It only shows if your device has its own voice.']],
     ...(self.Beta?.on() ? [['Testing', ['This app is still being tested. Tap <b>Menu</b>, then <b>Tester checklist</b>, to see what to try.']]] : [])
   ];
   ACTIONS.help = () => Kit.help(HELP, row('walk', 'Show me around', 'walk'));
@@ -148,6 +152,8 @@
   });
 
   draw();
+  // The phone's Back button. This app has one screen, so back() has nowhere to go. An app with more goes back one, or pauses a game.
+  if (typeof Back === 'object') Back.start({ back: () => false, depth: () => 1 });
   Kit.startUpdates();
   if (loaded.status === 'upgraded') toast('Your list was updated for this version. A copy from before is in Backup.');
   if (state && !store.get('walked')) walk(0);

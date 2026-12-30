@@ -47,14 +47,16 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 ## What every app needs
 - Help with the version at the top and a search box, a walkthrough, and **Show me around** in Help.
 - "Update ready: X to Y" with Update now, What's new and Later. While the app is open, nothing installs without a yes. It may finish after the app is closed, and then says "Updated to version X".
-- Feedback: 1 to 5 stars, then Idea, Problem, Question or Comment. It stays off until Jim approves an address.
+- Feedback: 1 to 5 stars on one row, then Idea, Problem, Question or Comment. A speech bubble on every screen opens it, including setup and sign-in, and the pause screen during play. It stays off until Jim approves an address.
+- Vote on ideas, beside Feedback, in every app except Presence Billing and the App list.
+- The phone's Back button closes what's open, asks before something typed is lost, goes back one screen, pauses a game, and needs a second press to leave.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.
-- Themes that always include Fantastic, light and dark, high contrast, four text sizes and read aloud. The read aloud icon is the letter A with sound waves, never a speaker.
+- Themes that always include Fantastic, a light and dark setting with the choices System, Light and Dark, high contrast, four text sizes and read aloud. The read aloud icon is the letter A with sound waves, never a speaker.
 - A privacy note, and backups wherever information is only on the device.
 - `Working` covers the screen while something is being saved or sent, then says how it ended.
 - The same names and icons as our other apps, and main screens that fit without scrolling.
 - Public apps: a share button with a QR code, and **More of our apps**. Private apps have neither.
-- Children's games: sharing, feedback and links go behind a grown-ups question.
+- Children's games: sharing, links and voting go behind a grown-ups question. Feedback doesn't.
 - While `testing` is true, every version has a list in `checks.js`.
 
 An app marked TESTING on the app list belongs to the chat that is building it. Leave it alone unless Jim names it.
@@ -71,7 +73,7 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | `app.js`, `model.js`, `styles.css` | This app: its screens, its information, its colors |
 | `version.js`, `CHANGELOG.md` | Version and notes |
 | `data.js`, `sw.js` | Shared: saving safely, offline use and updates. Change them only with great care |
-| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js` | The shared kit, the same in every app. **Never edit it here** unless this is PWA-Template |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js`, `back.js`, `back.css`, `vote.js`, `vote.css`, `snapshot.js` | The shared kit, the same in every app. **Never edit it here** unless this is PWA-Template |
 | `optional/` | Parts most apps don't need |
 | `scripts/`, `tests/` | Checks. Never downloaded by people |
 

@@ -1,12 +1,12 @@
 /* kit.js: the one shared kit for all of our apps. NEVER edit this file inside an app.
    What differs between apps goes in APP settings (version.js) or in the app's own files. See docs/kit.md.
    To improve it, change it in PWA-Template, raise VERSION, and copy it to each app as it is.
-   The kit is kit.js, kit.css, working.js, working.css, saves.js and beta.js. The check "npm run check:kit" compares them.
+   The kit is kit.js, kit.css, working.js, working.css, saves.js, beta.js, back.js, back.css, vote.js, vote.css and snapshot.js. The check "npm run check:kit" compares them.
 
    Load version.js and working.js first. qrcode.js is optional. */
 'use strict';
 self.Kit = (() => {
-  const VERSION = '2.0.0';
+  const VERSION = '2.1.0';
   const $ = (selector, within = document) => within.querySelector(selector);
 
   /* ---------- Words that are safe to put into a page ---------- */
@@ -64,8 +64,8 @@ self.Kit = (() => {
     if (!node) { node = document.createElement(tag); node.id = id; if (first) document.body.prepend(node); else document.body.append(node); }
     return node;
   }
-  const update = part('update', 'div', true), sheet = part('ksheet', 'dialog'), toastBox = part('ktoast', 'div'), sayBox = part('ksay', 'div');
-  update.setAttribute('role', 'status'); sheet.setAttribute('aria-labelledby', 'sheet-title');
+  const update = part('update', 'div', true), sheet = part('ksheet', 'dialog'), feed = part('kfeed', 'dialog'), toastBox = part('ktoast', 'div'), sayBox = part('ksay', 'div');
+  update.setAttribute('role', 'status'); sheet.setAttribute('aria-labelledby', 'sheet-title'); feed.setAttribute('aria-labelledby', 'kfeed-title');
   toastBox.setAttribute('role', 'status'); sayBox.className = 'sr'; sayBox.setAttribute('role', 'status'); sayBox.setAttribute('aria-live', 'assertive');
 
   /* ---------- Messages ---------- */
@@ -90,12 +90,15 @@ self.Kit = (() => {
     if (forGrownUps(name)) askGrownUp(() => ACTIONS[name](pressed, event)); else ACTIONS[name](pressed, event);
   });
 
+  // The speech bubble. It's on every sheet, and apps put it on their own screens. Nothing shows while feedback is off.
+  const talkBtn = (look = 'rd') => (APP.inbox ? `<button class="${esc(look)}" type="button" ${MARK}="feedback" aria-label="Feedback">${icon('talk')}</button>` : '');
+
   /* ---------- Sheets: the panel that slides up ---------- */
   let onClose = null;
   // title is plain words. html must be the app's own code, with esc() around anything else.
   function open(title, html, closeWord = 'Close') {
     hush(); onClose = null;
-    sheet.innerHTML = `<div class="bar"><h2 id="sheet-title" tabindex="-1">${safe(title)}</h2>${speech ? `<button class="round" type="button" ${MARK}="read" aria-label="Read this aloud">${icon('aloud')}</button>` : ''}</div><div class="body">${html}</div><div class="foot">${button('close', safe(closeWord))}</div>`;
+    sheet.innerHTML = `<div class="bar"><h2 id="sheet-title" tabindex="-1">${safe(title)}</h2>${speech ? `<button class="round" type="button" ${MARK}="read" aria-label="Read this aloud">${icon('aloud')}</button>` : ''}${talkBtn('round')}</div><div class="body">${html}</div><div class="foot">${button('close', safe(closeWord))}</div>`;
     if (!sheet.open) sheet.showModal();
     $('.body', sheet).scrollTop = 0; $('#sheet-title').focus({ preventScroll: true });
   }
@@ -103,7 +106,8 @@ self.Kit = (() => {
   // The browser reports a close a moment later. By then another sheet may be open, and it isn't the one that closed.
   sheet.addEventListener('close', () => { if (sheet.open) return; hush(); const then = onClose; onClose = null; then?.(); });
   sheet.addEventListener('click', event => { if (event.target === sheet) close(); }); // a tap outside
-  ACTIONS.close = close;
+  // Feedback has its own window, on top of the sheet. This closes whichever one the button is in.
+  ACTIONS.close = pressed => { if (pressed && feed.contains(pressed)) feed.close(); else close(); };
 
   // Asks before something that matters. Nothing happens unless the person taps the yes button.
   let yes = null;
@@ -123,7 +127,7 @@ self.Kit = (() => {
   const forGrownUps = name => Date.now() >= grownUntil && !!APP.grownUps?.actions?.includes(name);
   function askGrownUp(then) {
     const a = 3 + Math.floor(Math.random() * 6), b = 6 + Math.floor(Math.random() * 4);
-    open('For grown-ups', `<form id="kgq"><p>${safe(APP.grownUps?.text || 'This part has backups, sharing and links to our other apps.')}</p><label class="field">What is ${a} times ${b}?<input name="n" inputmode="numeric" autocomplete="off"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Continue</button></form>`);
+    open('For grown-ups', `<form id="kgq" data-saved><p>${safe(APP.grownUps?.text || 'This part has backups, sharing and links to our other apps.')}</p><label class="field">What is ${a} times ${b}?<input name="n" inputmode="numeric" autocomplete="off"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Continue</button></form>`);
     $('#kgq').addEventListener('submit', event => {
       event.preventDefault();
       if (Number(event.target.elements.n.value) === a * b) { grownUntil = Date.now() + 6e5; close(); then(); } else $('.err', event.target).textContent = 'That’s not it. Try again.';
@@ -217,11 +221,13 @@ self.Kit = (() => {
     sending ||= (async () => {
       let box = store.get('outbox') || [];
       while (box.length) {
-        let received = false;
+        let received = false, reply = null;
         try {
-          const reply = await fetch(APP.inbox, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]), signal: AbortSignal.timeout(20000) });
-          received = (await reply.json()).ok === true;
+          const answer = await fetch(APP.inbox, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]), signal: AbortSignal.timeout(20000) });
+          reply = await answer.json(); received = reply.ok === true;
         } catch { /* no signal: it stays in the box */ }
+        // The words matter more than the picture, so they are tried again without it.
+        if (!received && box[0].picture && /too long/i.test(reply?.error || '')) { delete box[0].picture; store.set('outbox', box); continue; }
         if (!received) break;
         const { id } = box[0]; box = (store.get('outbox') || []).filter(m => m.id !== id); store.set('outbox', box);
       }
@@ -238,30 +244,50 @@ self.Kit = (() => {
     return sendBox();
   }
 
-  ACTIONS.feedback = () => {
+  // The form opens on top of whatever is on the screen, so nothing half typed there is lost.
+  function fillFeed(html, closeWord, extra = '') {
+    feed.innerHTML = `<div class="bar"><h2 id="kfeed-title" tabindex="-1">Feedback</h2>${speech ? `<button class="round" type="button" ${MARK}="read" aria-label="Read this aloud">${icon('aloud')}</button>` : ''}</div><div class="body">${html}</div><div class="foot${extra ? ' duo' : ''}">${button('close', closeWord)}${extra}</div>`;
+    if (!feed.open) feed.showModal();
+    $('.body', feed).scrollTop = 0; $('#kfeed-title').focus({ preventScroll: true });
+  }
+  feed.addEventListener('close', () => { if (!feed.open) hush(); });
+  // A tap outside closes it, unless something has been typed.
+  feed.addEventListener('click', event => { if (event.target === feed && !$('textarea', feed)?.value.trim()) feed.close(); });
+
+  let about = '', shot = ''; // from the screen Feedback was opened on, and kept for Send another
+  ACTIONS.feedback = pressed => {
     if (!APP.inbox) { open('Feedback', '<p>Feedback isn’t set up for this app yet. Nothing is sent.</p>'); return; }
+    if (Working.on) return;
+    hush();
     // APP.context() gives a few words about the app, such as the level. Never about the person. They can untick it.
-    const about = String(APP.context?.() || '').slice(0, 280), had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
-    const most = about ? Math.min(APP.max || 700, 700) : APP.max || 1000, once = newId(), careful = value(APP.careful);
-    open('Feedback', `<form id="fb"><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${STARS[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? STARS[had] : 'Tap a star'}</output></fieldset>
+    // APP.picture() can give a small picture of the screen. It's never sent unless they tick the box.
+    if (!feed.open) { about = String(APP.context?.(pressed) || '').slice(0, 500); const given = APP.picture?.(pressed); shot = typeof given === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(given) ? given : ''; }
+    const had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length, most = APP.max || 1000, once = newId(), careful = value(APP.careful);
+    fillFeed(`<form id="fb"><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${STARS[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? STARS[had] : 'Tap a star'}</output></fieldset>
       <fieldset class="seg two"><legend>What would you like to tell us?</legend>${KINDS.map((kind, i) => `<label><input type="radio" name="kind" value="${kind}" ${i ? '' : 'checked'}><span>${kind}</span></label>`).join('')}</fieldset>
-      <label class="field">Comment <span class="soft">(optional)</span><textarea name="comment" rows="4" maxlength="${most}"></textarea></label>
+      <label class="field"><span>Comment <span class="soft">(optional)</span></span><textarea name="comment" rows="3" maxlength="${most}"></textarea></label>
       ${about ? `<label class="check"><input type="checkbox" name="about" checked><span>${safe(APP.contextLabel || 'Include where I was in the app')}<small>${esc(about)}</small></span></label>` : ''}
-      <p class="err" role="alert"></p><button class="btn main" type="submit">Send</button><p class="soft small">Sends your stars, comment${lasting() ? ', the app’s version and a random number for this device' : ' and the app’s version'}. No name or email.${careful ? ` ${safe(careful)}` : ''}${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel');
-    const form = $('#fb'), problem = $('.err', form), send = $('.main', form);
-    form.addEventListener('input', event => { if (event.target.name === 'stars') $('output', form).textContent = STARS[event.target.value]; });
+      ${shot ? `<div class="shot"><label class="check"><input type="checkbox" name="picture"><span>Add this picture of the screen<small>Tap the picture to see all of it.</small></span></label><button class="thumb" type="button" aria-label="Show the whole picture" aria-expanded="false"><img src="${shot}" alt="The screen you were on"></button></div>` : ''}
+      <p class="err" role="alert"></p><p class="soft small">Sends your stars, comment${lasting() ? ', the app’s version and a random number for this device' : ' and the app’s version'}. No name or email.${careful ? ` ${safe(careful)}` : ''}${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel', '<button class="btn main" type="submit" form="fb">Send</button>');
+    const form = $('#fb'), problem = $('.err', form), send = $('.foot .main', feed), thumb = $('.thumb', form);
+    const tell = text => { problem.textContent = text; problem.scrollIntoView({ block: 'nearest' }); };
+    thumb?.addEventListener('click', () => { const big = thumb.classList.toggle('big'); if (big) $('.body', feed).scrollTop = 0; thumb.setAttribute('aria-expanded', big); thumb.setAttribute('aria-label', big ? 'Make the picture small again' : 'Show the whole picture'); });
+    form.addEventListener('input', event => { problem.textContent = ''; if (event.target.name === 'stars') $('output', form).textContent = STARS[event.target.value]; });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const data = new FormData(form), stars = Number(data.get('stars')) || 0, comment = data.get('comment').trim().slice(0, most), kind = data.get('kind');
-      if (!comment && (!stars || stars === had)) { problem.textContent = stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.'; return; }
+      if (!comment && (!stars || stars === had)) { tell(stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.'); return; }
       send.disabled = true;
       // Some apps also keep it in the app, so it can be answered there. That comes first.
-      if (comment && APP.also) { try { await APP.also({ id: once, kind, comment }); } catch (error) { problem.textContent = error.message; send.disabled = false; return; } }
-      const extra = comment && data.get('about') ? `\n\n[${about}]` : '';
-      if (!queue({ id: once, stars: stars === had ? 0 : stars, kind: comment ? kind : 'Rating', comment: comment + extra })) { problem.textContent = CANT_SAVE; send.disabled = false; return; }
+      if (comment && APP.also) { try { await APP.also({ id: once, kind, comment }); } catch (error) { tell(error.message); send.disabled = false; return; } }
+      const message = { id: once, stars: stars === had ? 0 : stars, kind: comment ? kind : 'Rating', comment, ...(about && data.get('about') ? { details: about } : {}) }, picture = shot && data.get('picture') ? { picture: shot } : null;
+      // When space runs low, the picture is left out and the words are still kept.
+      const whole = picture && queue({ ...message, ...picture });
+      if (!whole && !queue(message)) { tell(CANT_SAVE); send.disabled = false; return; }
       if (stars) store.set('stars', stars);
-      Working.show('Sending…'); const left = await sendBox(); close();
-      Working.done(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
+      Working.show('Sending…'); const left = await sendBox();
+      fillFeed(`<p>Is there anything else you’d like to tell us?</p>${button('feedback', 'Send another', true)}`, 'Done');
+      Working.done(left ? 'Saved. It will be sent later, by itself.' : picture && !whole ? 'Sent, but without the picture. This device is low on space.' : 'Sent. Thank you!');
     });
   };
 
@@ -400,7 +426,7 @@ self.Kit = (() => {
   }
 
   /* ---------- Colors and text size ---------- */
-  const TEXTS = { normal: 'Standard', large: 'Large', xl: 'Larger', xxl: 'Largest' }, MODES = { auto: 'Match my phone', light: 'Light', dark: 'Dark' };
+  const TEXTS = { normal: 'Standard', large: 'Large', xl: 'Larger', xxl: 'Largest' }, MODES = { auto: 'System', light: 'Light', dark: 'Dark' };
   const group = (kind, label, inside) => (label ? `<fieldset class="${kind}"><legend>${safe(label)}</legend>${inside}</fieldset>` : `<div class="${kind}">${inside}</div>`);
   // A row of choices: { value: 'Words' }.
   const seg = (name, choices, now, label) => group(`seg${Object.keys(choices).length === 4 ? ' two' : ''}`, label, Object.entries(choices).map(([key, text]) => `<label><input type="radio" name="${esc(name)}" value="${esc(key)}" ${key === now ? 'checked' : ''}><span>${safe(text)}</span></label>`).join(''));
@@ -417,7 +443,7 @@ self.Kit = (() => {
     const paint = () => Object.assign(document.documentElement.dataset, { look: chosen.look, mode: chosen.mode, text: chosen.text, contrast: chosen.contrast ? 'high' : 'normal' });
     paint();
     ACTIONS.look = () => {
-      open('Colors and text size', `<form id="lookf">${looks(APP.looks, chosen.look, 'Color theme')}${seg('mode', MODES, chosen.mode, 'Light or dark')}${seg('text', TEXTS, chosen.text, 'Text size')}${tick('contrast', chosen.contrast, 'High contrast')}${APP.fixed ? `<p class="soft small">${safe(value(APP.fixed))}</p>` : ''}</form>`, 'Done');
+      open('Colors and text size', `<form id="lookf" data-saved>${looks(APP.looks, chosen.look, 'Color theme')}${seg('mode', MODES, chosen.mode, 'Light or dark')}${seg('text', TEXTS, chosen.text, 'Text size')}${tick('contrast', chosen.contrast, 'High contrast')}${APP.fixed ? `<p class="soft small">${safe(value(APP.fixed))}</p>` : ''}</form>`, 'Done');
       const form = $('#lookf'); form.addEventListener('submit', event => event.preventDefault());
       form.addEventListener('change', () => {
         const d = new FormData(form); chosen = { look: d.get('look'), mode: d.get('mode'), text: d.get('text'), contrast: d.has('contrast') };
@@ -467,8 +493,8 @@ self.Kit = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('used')) store.set('used', Date.now()); });
 
   return {
-    VERSION, MARK, $, esc, safe, store, newId, phoneId, isAdmin, ICONS, icon, say, toast, ACTIONS, open, close, ask, row, button, sheet, whenClosed(then) { onClose = then; },
-    speech, speak, hush, readBtn, wordsIn, KINDS, STARS, WORDS5: STARS, CANT_SAVE, queue, sendBox, sendRating, qr, shareText, installed,
+    VERSION, MARK, $, esc, safe, store, newId, phoneId, isAdmin, ICONS, icon, say, toast, ACTIONS, open, close, ask, row, button, sheet, whenClosed(then) { onClose = then; }, feed,
+    speech, speak, hush, readBtn, wordsIn, KINDS, STARS, WORDS5: STARS, CANT_SAVE, queue, sendBox, sendRating, qr, shareText, installed, talkBtn,
     newer, notesFor: itemsOf, help, banner, startUpdates, TEXTS, MODES, seg, looks, tick, lookName, saveFile, readFile, backupHtml, taskCard, openTasks, unused
   };
 })();
