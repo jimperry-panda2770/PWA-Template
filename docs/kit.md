@@ -1,6 +1,6 @@
 # The shared kit
 
-One kit for every app: sheets, messages, help, feedback, updates, sharing, read aloud, colors and text size. This is version **2.2.0**. It joins the twelve kits that were in our live apps in December 2026.
+One kit for every app: sheets, messages, help, feedback, updates, sharing, read aloud, colors and text size. This is version **2.2.1**. It joins the twelve kits that were in our live apps in December 2026.
 
 **The rule: never edit a kit file inside an app.** If an app needs something different, it goes in one of these places:
 

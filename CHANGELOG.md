@@ -5,6 +5,21 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.1] - 2026-12-30
+
+### Changed
+- **Shared kit 2.2.1.** Copy it over 2.2.0. Nothing else in an app has to change.
+
+### Fixed
+- The small picture in Feedback was 32 pixels wide on a phone. It is now at least 48, so it's easy to tap.
+- Help search looks at the words people see. Before, `&amp;` was searched as it is written, not as "&".
+
+### Security
+- Help search no longer removes tags with a pattern, which CodeQL marks as "Incomplete multi-character sanitization". The result was only ever compared, never shown, so it couldn't be misused.
+
+### Saved data
+- No change.
+
 ## [1.3.0] - 2026-12-30
 
 ### Added
