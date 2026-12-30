@@ -57,12 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { project: chromium, engine: chromium }
-          - { project: phone, engine: chromium }
-          - { project: firefox, engine: firefox }
-          - { project: webkit, engine: webkit }
-          - { project: iphone-size, engine: webkit }
+        project: [chromium, phone] # both run in Chromium: a computer's size, and a phone's size with touch
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,8 +68,8 @@ jobs:
           cache: npm
       - name: Install the testing tools
         run: npm ci --ignore-scripts
-      - name: Install the browser
-        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Browser tests
         run: npx playwright test --project=${{ matrix.project }}
       - name: Keep the report when something fails

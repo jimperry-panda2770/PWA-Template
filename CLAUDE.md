@@ -22,6 +22,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 4. Say a test passed only if you ran it and saw it pass. Give the real numbers. List what you couldn't run, such as real phones.
 5. Never hide a failure. Don't delete, skip or loosen a test to make it pass. If a test is wrong, explain why before changing it.
 6. When you fix a bug, first write a test that fails because of it.
+7. Chromium (Chrome and Edge) is the only supported and tested browser engine, at computer and phone sizes. Never say an app works in Firefox, in Safari or on an iPhone because these tests passed. Don't add other engines without Jim's approval.
 
 ## Saved information: always
 1. Treat every change to what is saved as high risk. Read `docs/security-and-data.md` first.

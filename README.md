@@ -28,9 +28,15 @@ You need [Node.js](https://nodejs.org) 22 or newer and Git.
 npm ci            # installs the testing tools, once
 npm start         # shows the app at http://localhost:8080/PWA-Template/
 npm run checks    # quick checks, in about ten seconds
-npx playwright install chromium firefox webkit   # downloads the test browsers, once
+npx playwright install chromium                  # downloads the test browser, once
 npm test          # everything, in several minutes
 ```
+
+## Supported browsers
+
+**Chromium is the only supported browser engine, and the only one the automated tests use.** That means Chrome and Edge on Android phones and computers.
+
+Firefox and Safari may work, but nothing is promised, and they aren't tested. **This includes iPhones and iPads:** browsers there normally use Safari's engine, even when the app is called Chrome. See [Which phones and browsers](docs/architecture.md#which-phones-and-browsers).
 
 ## What happens by itself, and what doesn't
 

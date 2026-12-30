@@ -21,8 +21,8 @@ const test = base.test.extend({
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pwa-site-')), broken = new Set(), outside = [], allowed = new Set();
     fs.cpSync(ROOT, root, { recursive: true, filter: from => !SKIP.test(path.relative(ROOT, from)) });
     const server = await serve({ getRoot: () => root, folder: FOLDER, answer: name => (broken.has(name) ? 500 : 0) });
-    // Nothing in a test may reach the internet. Any attempt is written down. In WebKit, a page with a service worker
-    // can get past this, but the app's own security policy still stops it, and the blocked request shows up as an error.
+    // Nothing in a test may reach the internet. Any attempt is written down.
+    // The app's own security policy stops outside requests too, and a blocked one shows up as an error.
     allowed.add(new URL(server.url).origin);
     await context.route(url => !allowed.has(url.origin) && /^https?:/.test(url.href), route => { outside.push({ url: route.request().url(), body: route.request().postData() }); return route.abort(); });
 
