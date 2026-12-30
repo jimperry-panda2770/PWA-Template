@@ -1,6 +1,6 @@
 # The shared kit
 
-One kit for every app: sheets, messages, help, feedback, updates, sharing, read aloud, colors and text size. This is version **2.1.0**. It joins the twelve kits that were in our live apps in December 2026.
+One kit for every app: sheets, messages, help, feedback, updates, sharing, read aloud, colors and text size. This is version **2.2.0**. It joins the twelve kits that were in our live apps in December 2026.
 
 **The rule: never edit a kit file inside an app.** If an app needs something different, it goes in one of these places:
 
@@ -17,7 +17,7 @@ One kit for every app: sheets, messages, help, feedback, updates, sharing, read 
 | `beta.js` | The tester checklist | Yes |
 | `back.js`, `back.css` | The phone's Back button. It also works in an app without `kit.js` | Together. Every app should have them |
 | `vote.js`, `vote.css` | Voting on ideas. It also works in an app without `kit.js` | Together. Only Presence Billing and the App list leave them out |
-| `snapshot.js` | A small picture of the app's own screen, for feedback | Yes. Only Vroom the vacuum uses it so far |
+| `snapshot.js` | A small picture of the app's own screen, for feedback. Private details are covered | Yes, but every app except Presence Billing should have it |
 
 ## The version check
 
@@ -35,6 +35,8 @@ Plain values only. `sw.js` sends this file to the page, and functions can't be s
 | `inbox` | The feedback address | Feedback is off. Nothing is sent or stored |
 | `lastingNumber: false` | Sends a new random number with each message, so messages can't be tied to a phone. For **Family Chore Assignments** and **3D Print Requests** | A random number stays with the phone, and the form says so |
 | `contextLabel` | Words beside the box for app details, such as "Include what I was playing" | "Include where I was in the app" |
+| `pictures: 'open'` | Shows everything in the picture for feedback. **Only for an app that never shows a name, a place, money, a photo, a room code or anything people type** | Everything is covered unless it's marked safe |
+| `leaveOut: '#hint'` | Parts to leave out of the picture | Only the kit's own messages |
 | `careful` | An extra line in the feedback form | No line |
 | `max` | The longest comment | 1,000 characters |
 | `looks: { indigo: 'Indigo', … }` | The kit has the "Colors and text size" screen. The first is the standard look | The app has its own screen |
@@ -57,7 +59,7 @@ Notes can be for one kind of person: `{ admin: '…' }`, `{ user: '…' }` or `{
 | Function | What it does |
 | --- | --- |
 | `APP.context = button => 'Level: 3'` | App details for feedback, up to 500 characters. Name the screen first, such as `Screen: Home. Level: 3`. `button` is the one they tapped. **Only about the app, never the person.** People see it, and can untick it |
-| `APP.picture = button => Snapshot.data()` | A picture of the screen to offer with feedback. People see it, and it's sent only if they tick the box. **Leave it out where a screen can show private details** |
+| `APP.picture = button => Snapshot.data()` | Only for an app that takes the picture at another time, such as when a game is paused. Without it, the kit takes one when Feedback is tapped |
 | `APP.busy = () => playing` | True holds the update message back |
 | `APP.waiting = () => { … }` | Called when an update arrives while busy. Call `Kit.banner()` at a good moment |
 | `APP.beforeUpdate = () => { … }` | Finish saving. Return `false` to say not now |
@@ -82,7 +84,7 @@ An app that already uses the names in the template's `styles.css` doesn't need a
 
 | | |
 | --- | --- |
-| Sheets | `open(title, html, closeWord)`, `close()`, `whenClosed(fn)`, `ask(title, text, yesWord, fn, { danger })`, `sheet` |
+| Sheets | `open(title, html, closeWord)`, `allSafe()`, `close()`, `whenClosed(fn)`, `ask(title, text, yesWord, fn, { danger })`, `sheet` |
 | Buttons | `ACTIONS`, `row(icon, text, action, now, id)`, `button(action, words, main)`, `readBtn()` |
 | Words | `esc(text)`, `safe(text)` (never makes it safe twice), `toast(text)`, `say(text)`, `icon(name, slash)` |
 | Reading | `speak(text, then)` returns false when the phone has no voice of its own, `hush()`, `speech` |
@@ -108,6 +110,24 @@ Buttons that work by themselves: `read`, `feedback`, `share`, `sharelink`, `inst
 - **The five stars** always stay on one row.
 - **Light and dark** has three choices: System, Light and Dark. They are kept as `auto`, `light` and `dark`.
 - The kit adds `#update`, `#ksheet`, `#kfeed`, `#ktoast` and `#ksay` to the page if they aren't in `index.html`.
+
+## The picture for feedback
+
+Load `snapshot.js` after `kit.js`. The kit then offers a picture of the screen Feedback was tapped on. The box starts unticked, a tap shows all of it, and the words still go if the picture can't.
+
+**Everything is covered:** words, photos, drawings and QR codes become plain bars and boxes. Boxes people type in are drawn empty. This way, something new is never shown by mistake.
+
+| Mark | What it does |
+| --- | --- |
+| `data-safe` | Shows this part. Only for words the app wrote itself, such as button names and headings that are the same for everyone |
+| `Kit.allSafe()` | Call it right after opening a sheet with nothing but the app's own words, such as a menu. The next sheet starts covered |
+| `data-private` | Covers this part, even inside a safe one, and in an app with `pictures: 'open'` |
+
+Icons from `Kit.icon()` are already safe. The sheets for sharing, installing, news, colors and About this app are too.
+
+**Test it on every screen.** Copy `tests/browser/private.js`, fill the app with made-up names, addresses, amounts, photos and codes, and follow `picture.spec.js`. It fails if one of them is painted, or if a screen isn't on the list. Look at the pictures yourself as well.
+
+**What it can't draw:** parts made with `::before` or `::after`, background pictures, ticks in boxes, and shapes other than paths, rectangles, circles and ellipses.
 
 ## The Back button
 

@@ -48,6 +48,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Help with the version at the top and a search box, a walkthrough, and **Show me around** in Help.
 - "Update ready: X to Y" with Update now, What's new and Later. While the app is open, nothing installs without a yes. It may finish after the app is closed, and then says "Updated to version X".
 - Feedback: 1 to 5 stars on one row, then Idea, Problem, Question or Comment. A speech bubble on every screen opens it, including setup and sign-in, and the pause screen during play. It stays off until Jim approves an address.
+- A picture of the screen people can add to feedback, in every app except Presence Billing. The box starts unticked. Everything is covered unless it's marked `data-safe`. Mark only the app's own fixed words, never anything a person typed, and test every screen with made-up private details.
 - Vote on ideas, beside Feedback, in every app except Presence Billing and the App list.
 - The phone's Back button closes what's open, asks before something typed is lost, goes back one screen, pauses a game, and needs a second press to leave.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.

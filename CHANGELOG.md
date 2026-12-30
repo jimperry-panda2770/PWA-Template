@@ -5,6 +5,29 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.0] - 2026-12-30
+
+### Added
+- **Shared kit 2.2.0.** Apps on 2.0.0 and 2.1.0 keep working.
+- With `snapshot.js` loaded, the kit takes the picture for feedback by itself. An app no longer needs `APP.picture`, but can still give its own.
+- A note beside the picture's box: add it only if it helps show what you're telling us about.
+- `Kit.allSafe()`, for a sheet that shows only the app's own words, and `APP.leaveOut`, for parts to leave out of the picture.
+- `tests/browser/private.js` and `picture.spec.js`: made-up private details on every screen, and a check that no screen was forgotten.
+
+### Changed
+- The starter app loads `snapshot.js`.
+- An open pop-up is now part of the picture.
+
+### Security
+- **The picture covers every word, photo, drawing and QR code unless it's inside a part marked `data-safe`.** `data-private` wins inside a safe part. Only an app that shows nothing private sets `pictures: 'open'`. An app that forgets the setting is covered.
+- Words hidden in a closed section are no longer painted.
+
+### Fixed
+- In the picture, a color with no blue in it, such as pure red, was left out. Drawings are now cut to their outline and as see-through as on the page. The page's own background shows, not black, and a line on one side of something isn't drawn all the way around.
+
+### Saved data
+- No change.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added

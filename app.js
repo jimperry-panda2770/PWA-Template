@@ -2,7 +2,7 @@
 /* The starter app: a simple list. Replace this file with your own app, and keep the pieces you need.
    Each part marked "Optional" can be removed on its own. See "What is optional" in docs/architecture.md. */
 {
-  const { $, esc, ACTIONS, open, close, ask, row, toast, say, icon, store, talkBtn } = Kit; // the shared kit. See docs/kit.md
+  const { $, esc, ACTIONS, open, allSafe, close, ask, row, toast, say, icon, store, talkBtn } = Kit; // the shared kit. See docs/kit.md
   const data = Data.create(Model, { appVersion: APP.version });
   const main = $('#app');
   const voting = !!APP.inbox && typeof Vote === 'object'; // Optional: voting needs vote.js and a feedback address
@@ -26,12 +26,13 @@
   }
 
   /* ---------- Screens ---------- */
-  const header = () => `<header class="top"><b>${esc(APP.name)}</b>${talkBtn()}<button type="button" data-do="help" aria-label="Help">${icon('help')}</button><button type="button" data-do="menu" aria-label="Menu">${icon('more')}</button></header>`;
+  // A picture for feedback covers everything, except parts marked data-safe. Mark only the app's own fixed words, never anything people type.
+  const header = () => `<header class="top" data-safe><b>${esc(APP.name)}</b>${talkBtn()}<button type="button" data-do="help" aria-label="Help">${icon('help')}</button><button type="button" data-do="menu" aria-label="Menu">${icon('more')}</button></header>`;
 
   function draw() {
     if (!state) { drawTrouble(); return; }
-    main.innerHTML = `${header()}<main id="main"><div class="titled"><h1 tabindex="-1">My list</h1><button class="rd" type="button" data-do="read" aria-label="Read this screen aloud">${icon('aloud')}</button></div>
-      <form id="add"><label class="sr" for="new">Add to the list</label><input id="new" maxlength="${Model.LONGEST}" placeholder="Add to the list" autocomplete="off" enterkeyhint="done"><button class="btn main" type="submit">Add</button></form>
+    main.innerHTML = `${header()}<main id="main"><div class="titled"><h1 tabindex="-1" data-safe>My list</h1><button class="rd" type="button" data-do="read" aria-label="Read this screen aloud">${icon('aloud')}</button></div>
+      <form id="add"><label class="sr" for="new">Add to the list</label><input id="new" maxlength="${Model.LONGEST}" placeholder="Add to the list" autocomplete="off" enterkeyhint="done"><button class="btn main" type="submit" data-safe>Add</button></form>
       <p id="left" class="soft"></p><ul id="items"></ul></main>`;
     $('#add').addEventListener('submit', add);
     drawItems();
@@ -67,7 +68,7 @@
     const [title, text] = newer ? ['This app needs an update', 'Your list was saved by a newer version. It’s safe, and this version won’t change it.']
       : blocked ? ['This browser won’t let the app save', 'Private browsing or a browser setting is blocking it. Turn that off, then open the app again.']
         : ['Your list needs attention', 'The app couldn’t read what’s saved here. It hasn’t been changed or deleted.'];
-    main.innerHTML = `${header()}<main id="main" class="trouble"><h1 tabindex="-1">${title}</h1><p>${text}</p>
+    main.innerHTML = `${header()}<main id="main" class="trouble" data-safe><h1 tabindex="-1">${title}</h1><p>${text}</p>
       ${newer ? '<button class="btn main" type="button" data-do="check">Check for an update</button>' : ''}
       ${blocked ? '' : '<button class="btn" type="button" data-do="saveraw">Save a copy of what’s here</button>'}
       ${newer || blocked ? '' : `<button class="btn main" type="button" data-do="backups">Bring back a backup</button><button class="btn" type="button" data-do="setaside">Start a new list</button>`}</main>`;
@@ -87,8 +88,9 @@
     open('Backup', `<p>Your list is only on this device. Save a backup file now and then, and before you change phones.</p>
       ${state ? '<button class="btn main" type="button" data-do="backup">Save a backup file</button>' : ''}
       <label class="btn filel">Bring back a backup file<input id="pick" type="file" accept=".json,application/json"></label>
-      ${kept.length ? `<h3>Earlier copies on this device</h3><ul class="copies">${kept.map(c => `<li><span>${esc(when(c.at))}, ${WHY[c.why] || 'saved copy'}</span><button class="btn" type="button" data-do="bringback" data-key="${esc(c.key)}">Bring back<span class="sr"> the copy from ${esc(when(c.at))}</span></button></li>`).join('')}</ul>` : ''}
+      ${kept.length ? `<h3>Earlier copies on this device</h3><ul class="copies" data-private>${kept.map(c => `<li><span>${esc(when(c.at))}, ${WHY[c.why] || 'saved copy'}</span><button class="btn" type="button" data-do="bringback" data-key="${esc(c.key)}">Bring back<span class="sr"> the copy from ${esc(when(c.at))}</span></button></li>`).join('')}</ul>` : ''}
       <button class="btn bad" type="button" data-do="erase">Erase everything</button>`);
+    allSafe();
     $('#pick').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;
       try {
@@ -108,9 +110,9 @@
   ACTIONS.erase = () => ask('Erase everything?', 'Your list and its earlier copies on this device will be gone. This can’t be undone unless you saved a backup file.', 'Erase everything', () => { state = data.eraseEverything(); loaded = { status: 'new', state }; draw(); toast('Everything was erased.'); }, { danger: true });
 
   /* ---------- Menu ---------- */
-  ACTIONS.menu = () => open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${APP.looks ? row('look', 'Colors and text size', 'look') : ''}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${voting ? Vote.mark(row('talk', 'Vote on ideas', 'vote')) : ''}${APP.share ? row('share', 'Share', 'share') : ''}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${APP.more ? row('apps', 'More of our apps', 'apps') : ''}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`);
+  ACTIONS.menu = () => { open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${APP.looks ? row('look', 'Colors and text size', 'look') : ''}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${voting ? Vote.mark(row('talk', 'Vote on ideas', 'vote')) : ''}${APP.share ? row('share', 'Share', 'share') : ''}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${APP.more ? row('apps', 'More of our apps', 'apps') : ''}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`); allSafe(); };
 
-  ACTIONS.privacy = () => open('Privacy', `<p>Your list, settings and earlier copies stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? 'If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, the screen you were on. It never includes your list, a name or an email.' + (APP.lastingNumber === false ? '' : ' A random number shows which messages came from the same device.') + (voting ? ` ${Vote.privacy}` : '') : 'Nothing you enter is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your list, so save a backup file now and then.</p>`);
+  ACTIONS.privacy = () => { open('Privacy', `<p>Your list, settings and earlier copies stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? 'If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, the screen you were on. A picture of the screen goes only if you tick its box, with your words covered. Feedback never includes your list, a name or an email.' + (APP.lastingNumber === false ? '' : ' A random number shows which messages came from the same device.') + (voting ? ` ${Vote.privacy}` : '') : 'Nothing you enter is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your list, so save a backup file now and then.</p>`); allSafe(); };
 
   /* ---------- Help and the first-use walkthrough ---------- */
   const HELP = [
@@ -124,7 +126,7 @@
     ['Colors, text size and read aloud', ['Tap <b>Menu</b>, then <b>Colors and text size</b>. For light and dark, <b>System</b> follows your phone.', 'The letter A with sound waves reads the screen to you. It only shows if your device has its own voice.']],
     ...(self.Beta?.on() ? [['Testing', ['This app is still being tested. Tap <b>Menu</b>, then <b>Tester checklist</b>, to see what to try.']]] : [])
   ];
-  ACTIONS.help = () => Kit.help(HELP, row('walk', 'Show me around', 'walk'));
+  ACTIONS.help = () => { Kit.help(HELP, row('walk', 'Show me around', 'walk')); allSafe(); };
 
   const STEPS = [
     ['Welcome', 'This is a simple list. It takes about a minute to look around.'],
@@ -135,7 +137,7 @@
   function walk(n) {
     const last = n === STEPS.length - 1;
     open(STEPS[n][0], `<p class="soft small">Step ${n + 1} of ${STEPS.length}</p><p>${STEPS[n][1]}</p>${last ? '' : `<button class="btn main" type="button" data-do="walkto" data-n="${n + 1}">Next</button>`}${n ? `<button class="btn" type="button" data-do="walkto" data-n="${n - 1}">Back</button>` : ''}`, last ? 'Start' : 'Skip');
-    Kit.whenClosed(() => store.set('walked', true));
+    allSafe(); Kit.whenClosed(() => store.set('walked', true));
   }
   ACTIONS.walk = () => walk(0);
   ACTIONS.walkto = button => walk(Number(button.dataset.n));
