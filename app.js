@@ -2,7 +2,7 @@
 /* The starter app: a simple list. Replace this file with your own app, and keep the pieces you need.
    Each part marked "Optional" can be removed on its own. See "What is optional" in docs/architecture.md. */
 {
-  const { $, esc, ACTIONS, open, close, ask, row, toast, say, icon, store } = Kit;
+  const { $, esc, ACTIONS, open, close, ask, row, toast, say, icon, store } = Kit; // the shared kit. See docs/kit.md
   const data = Data.create(Model, { appVersion: APP.version });
   const main = $('#app');
   let loaded = data.load(), state = loaded.state;
@@ -107,21 +107,9 @@
   ACTIONS.erase = () => ask('Erase everything?', 'Your list and its earlier copies on this device will be gone. This can’t be undone unless you saved a backup file.', 'Erase everything', () => { state = data.eraseEverything(); loaded = { status: 'new', state }; draw(); toast('Everything was erased.'); }, { danger: true });
 
   /* ---------- Menu ---------- */
-  ACTIONS.menu = () => open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${row('look', 'Colors and text size', 'look')}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${APP.share ? row('share', 'Share', 'share') : ''}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${APP.more ? row('apps', 'More of our apps', 'apps') : ''}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'about')}</div>`);
+  ACTIONS.menu = () => open('Menu', `<div class="menu">${self.Beta?.menu() ?? ''}${APP.looks ? row('look', 'Colors and text size', 'look') : ''}${row('save', 'Backup', 'backups')}${row('talk', 'Feedback', 'feedback')}${APP.share ? row('share', 'Share', 'share') : ''}${row('phone', 'Put it on your phone', 'install')}${row('news', 'What’s new', 'news')}${APP.more ? row('apps', 'More of our apps', 'apps') : ''}${row('lock', 'Privacy', 'privacy')}${row('info', 'About this app', 'credits')}</div>`);
 
-  ACTIONS.privacy = () => open('Privacy', `<p>Your list, settings and earlier copies stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? 'If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, the screen you were on. It never includes your list, a name or an email.' : 'Nothing you enter is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your list, so save a backup file now and then.</p>`);
-
-  /* ---------- Colors and text size. Optional: remove with theme.js ---------- */
-  const LOOKS = { indigo: 'Indigo', meadow: 'Meadow', sunset: 'Sunset', fantastic: 'Fantastic' };
-  ACTIONS.look = () => {
-    const now = document.documentElement.dataset;
-    open('Colors and text size', `<form id="lk">${Kit.looks(LOOKS, now.look)}${Kit.seg('mode', Kit.MODES, now.mode, 'Light or dark')}${Kit.seg('text', Kit.TEXTS, now.text, 'Text size')}${Kit.tick('contrast', now.contrast === 'high', 'High contrast')}</form>`, 'Done');
-    $('#lk').addEventListener('change', event => {
-      const d = new FormData(event.currentTarget), look = { look: d.get('look'), mode: d.get('mode'), text: d.get('text'), contrast: d.get('contrast') === 'on' };
-      Object.assign(now, { look: look.look, mode: look.mode, text: look.text, contrast: look.contrast ? 'high' : 'normal' });
-      if (!store.set('look', look)) toast(Kit.CANT_SAVE);
-    });
-  };
+  ACTIONS.privacy = () => open('Privacy', `<p>Your list, settings and earlier copies stay on this device. There is no account, no advertising and no tracking.</p><p>${APP.inbox ? 'If you send feedback, it includes your stars, your comment, the app’s version and, if you leave the box checked, the screen you were on. It never includes your list, a name or an email.' + (APP.lastingNumber === false ? '' : ' A random number shows which messages came from the same device.') : 'Nothing you enter is sent anywhere.'}</p><p>Like any website, the company that hosts the app’s files can see that a device asked for them.</p><p>Clearing the browser’s data erases your list, so save a backup file now and then.</p>`);
 
   /* ---------- Help and the first-use walkthrough ---------- */
   const HELP = [
@@ -160,7 +148,7 @@
   });
 
   draw();
-  Kit.startUpdates({ extra: self.Beta?.button() ?? '' });
+  Kit.startUpdates();
   if (loaded.status === 'upgraded') toast('Your list was updated for this version. A copy from before is in Backup.');
   if (state && !store.get('walked')) walk(0);
   // Asks the browser not to clear this app's information when space runs low. It may say no.

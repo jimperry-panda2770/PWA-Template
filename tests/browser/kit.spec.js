@@ -74,3 +74,61 @@ test('a reported issue is sent once feedback is on', async ({ page, site }) => {
 test('the app works without the optional parts', async ({ page, site }) => {
   for (const name of ['checks', 'beta', 'theme', 'qrcode']) site.edit('index.html', `<script src="${name}.js"></script>\n`, ''); await site.open(page); await expect(page.locator('#items')).toBeAttached(); await page.getByRole('button', { name: 'Menu', exact: true }).click(); await expect(page.locator('#ksheet .line').first()).toHaveText('Colors and text size'); await expect(page.locator('#ksheet')).not.toContainText('Tester');
 });
+
+/* ---------- Settings: how apps differ without changing the kit ---------- */
+const setting = (site, text) => site.edit('version.js', "self.APP = {\n", `self.APP = {\n  ${text}\n`);
+const send = async (page, words) => { await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill(words); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('Sent.'); await page.locator('dialog.working').click(); await expect(page.locator('dialog.working')).toBeHidden(); };
+
+test('lastingNumber decides whether messages can be seen as one phone’s, and the form says so', async ({ page, site }) => {
+  const got = await withInbox(site); await site.open(page); await send(page, 'One'); await send(page, 'Two'); expect(got[0].phone).not.toBe(got[1].phone); expect(await page.evaluate(id => localStorage.getItem(`${id}.phone`), site.app.id)).toBeNull();
+  site.edit('version.js', 'lastingNumber: false', 'lastingNumber: true'); await page.evaluate(async () => { for (const n of await caches.keys()) await caches.delete(n); for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }); await page.reload(); await page.locator('#main').waitFor();
+  await menu(page, 'Feedback'); await expect(page.locator('#fb')).toContainText('a random number for this device'); await page.keyboard.press('Escape'); await send(page, 'Three'); await send(page, 'Four'); expect(got[2].phone).toBe(got[3].phone); expect(got[2].phone).not.toBe(got[1].phone);
+});
+
+test('the grown-ups question guards the buttons an app chooses, and links can’t get around it', async ({ page, site }) => {
+  test.skip(!site.app.share || !site.app.more, 'This app has no sharing or link.');
+  setting(site, "grownUps: { actions: ['share', 'apps'], text: 'This part is for grown-ups.' },"); await site.open(page); await menu(page, 'About this app'); await expect(page.locator('#ksheet a')).toHaveCount(0); await page.getByRole('button', { name: 'See more of our apps' }).click(); await expect(page.locator('#sheet-title')).toHaveText('For grown-ups'); await page.keyboard.press('Escape');
+  await menu(page, 'Share'); await expect(page.locator('#kgq')).toContainText('This part is for grown-ups.'); const [a, b] = (await page.locator('#kgq label').textContent()).match(/\d+/g).map(Number);
+  await page.locator('#kgq input').fill(String(a * b + 1)); await page.getByRole('button', { name: 'Continue' }).click(); await expect(page.locator('#kgq .err')).toHaveText('That’s not it. Try again.');
+  await page.locator('#kgq input').fill(String(a * b)); await page.getByRole('button', { name: 'Continue' }).click(); await expect(page.locator('#sheet-title')).toHaveText('Share this app'); await page.keyboard.press('Escape'); await menu(page, 'Share'); await expect(page.locator('#sheet-title')).toHaveText('Share this app');
+});
+
+test('an app can use data-do for itself, and give the kit data-k', async ({ page, site }) => {
+  setting(site, "buttons: 'k',"); await site.open(page); expect(await page.evaluate(() => Kit.MARK)).toBe('data-k'); await page.evaluate(() => { Kit.ACTIONS.save = () => { document.title = 'Wrong'; }; const b = document.createElement('button'); b.dataset.do = 'save'; b.textContent = 'The app’s own'; document.body.append(b); b.click(); Kit.ACTIONS.credits(); });
+  await expect(page).not.toHaveTitle('Wrong'); await page.locator('#ksheet .foot [data-k=close]').click(); await expect(page.locator('#ksheet')).toBeHidden();
+});
+
+test('extra icons and extra help topics come from the app', async ({ page, site }) => {
+  setting(site, "icons: { horn: 'M1 2h3', help: 'M9 9h9' }, helpExtra: [['Zebra crossing', ['Only in a search.']]],"); await site.open(page); expect(await page.evaluate(() => [Kit.icon('horn').includes('M1 2h3'), Kit.icon('help').includes('M9 9h9'), Kit.icon('note', true).includes('M3 3l18 18')])).toEqual([true, true, true]);
+  await page.getByRole('button', { name: 'Help' }).click(); await expect(page.locator('#hl')).not.toContainText('Zebra'); await page.getByRole('searchbox').fill('zebra'); await expect(page.locator('#hl')).toContainText('Only in a search.');
+});
+
+test('sign-in roles change the notes, the feedback and the tasks', async ({ page, site }) => {
+  const got = await withInbox(site); setting(site, "tasks: [{ id: 'login', title: 'Add a login', steps: ['Open it', 'Add <b>one</b>'], url: 'https://console.example/', open: 'Open Google' }, { id: 'bad', title: 'Bad link', steps: [], url: 'javascript:alert(1)' }],"); site.edit('version.js', /items: \[/, "items: [{ admin: 'Only for Jim.' }, { child: 'Only for children.' },"); await site.open(page);
+  const notes = role => page.evaluate(r => { self.ROLE = r; return [Kit.notesFor(APP.notes[0]).filter(t => t.startsWith('Only')), Kit.openTasks().length, Kit.taskCard() !== '']; }, role); expect(await notes('')).toEqual([[], 0, false]); expect(await notes('user')).toEqual([['Only for children.'], 0, false]); expect(await notes('admin')).toEqual([['Only for Jim.'], 2, true]);
+  await page.evaluate(() => Kit.ACTIONS.tasks()); await expect(page.locator('#ksheet a')).toHaveCount(1); await expect(page.locator('#ksheet ol').first()).toContainText('Add <b>one</b>'); await page.locator('#ksheet').getByRole('button', { name: 'Done' }).first().click(); await expect(page.locator('#ksheet')).toContainText('Finished'); expect(await page.evaluate(() => Kit.openTasks().map(t => t.id))).toEqual(['bad']);
+  await page.evaluate(() => Kit.sendRating({ stars: 5 })); await expect.poll(() => got.length).toBe(1); expect(got[0]).toMatchObject({ admin: true, stars: 5, kind: 'Rating', comment: '' });
+});
+
+test('a message that the app can’t keep first is not sent', async ({ page, site }) => {
+  const got = await withInbox(site); await site.open(page); await page.evaluate(() => { APP.also = async m => { self.kept = m; if (!self.fine) throw new Error('No signal. Try again.'); }; APP.careful = () => 'Leave out names.'; }); await menu(page, 'Feedback'); await expect(page.locator('#fb')).toContainText('Leave out names.');
+  await page.getByRole('textbox', { name: 'Comment' }).fill('Hello'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('#fb .err')).toHaveText('No signal. Try again.'); expect(got).toEqual([]); await page.evaluate(() => { self.fine = true; }); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].id).toBe(await page.evaluate(() => self.kept.id));
+});
+
+test('a game’s backup keeps the shape the live games use', async ({ page, site }) => {
+  await site.open(page); const [file] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => Kit.saveFile({ stars: 7, name: 'Léa' }, 'game.json'))]); const text = require('node:fs').readFileSync(await file.path(), 'utf8'); expect(JSON.parse(text)).toEqual({ app: site.app.id, version: site.app.version, save: { stars: 7, name: 'Léa' } });
+  const read = t => page.evaluate(x => Kit.readFile({ files: [new File([x], 'a.json')] }), t); expect(await read(text)).toEqual({ stars: 7, name: 'Léa' }); for (const bad of ['', '{', '{"app":"other","save":{}}', text.replace('"save"', '"x"')]) expect(await read(bad)).toBeNull();
+});
+
+test('words are made safe once, never twice', async ({ page, site }) => {
+  await site.open(page); expect(await page.evaluate(() => [Kit.safe('Mac & <b>cheese</b>'), Kit.safe(Kit.esc('Mac & <b>')), Kit.safe('&nbsp;')])).toEqual(['Mac &amp; &lt;b&gt;cheese&lt;/b&gt;', 'Mac &amp; &lt;b&gt;', '&amp;nbsp;']); await page.evaluate(() => Kit.open('<img src=x onerror=alert(1)>', '')); await expect(page.locator('#sheet-title')).toHaveText('<img src=x onerror=alert(1)>');
+});
+
+test('the kit adds the parts of the page it needs', async ({ page, site }) => { site.edit('index.html', /<div id="update"[\s\S]*?<\/div>\n/, ''); site.edit('index.html', /<dialog id="ksheet"[\s\S]*?<\/dialog>\n/, ''); site.edit('index.html', /<div id="ktoast"[^\n]*\n<div id="ksay"[^\n]*\n/, ''); await site.open(page); await menu(page, 'Privacy'); await expect(page.locator('#sheet-title')).toHaveText('Privacy'); expect(await page.evaluate(() => document.body.firstElementChild.id)).toBe('update'); });
+
+test('an app without looks keeps its own colors', async ({ page, site }) => { site.edit('version.js', /\n {2}looks: \{[^}]*\},/, ''); await site.open(page); expect(await page.evaluate(() => [Kit.ACTIONS.look === undefined, document.documentElement.dataset.look === undefined, Kit.lookName()])).toEqual([true, true, '']); expect(await page.evaluate(() => Object.values(Kit.TEXTS))).toEqual(['Standard', 'Large', 'Larger', 'Largest']); });
+
+test('nothing is spoken when the only voices are on the internet', async ({ page, site }) => {
+  await page.addInitScript(() => { self.said = 0; const fake = { getVoices: () => [{ name: 'Far', lang: 'en-US', localService: false, default: true }], speak: () => { self.said++; }, cancel() {}, addEventListener() {} }; Object.defineProperty(self, 'speechSynthesis', { get: () => fake }); });
+  await site.open(page); expect(await page.evaluate(() => [Kit.speak('Hello'), self.said])).toEqual([false, 0]); await expect(page.locator('html')).toHaveAttribute('data-voice', 'no'); await expect(page.getByRole('button', { name: 'Read this screen aloud' })).toBeHidden();
+});

@@ -18,7 +18,8 @@ It holds a small working app, the checks that keep it safe, and instructions for
 | Fix a bad release | [Recovery](docs/recovery.md) |
 | Choose a version number | [Versioning](docs/versioning.md) |
 | Improve this template, or bring improvements to an existing app | [Maintenance](docs/maintenance.md) |
-| Look up the shared code | [kit.js and working.js](docs/kit.md) |
+| Look up the shared kit and its settings | [The shared kit](docs/kit.md) |
+| Move a live app to the shared kit | [Moving to the kit](docs/moving-to-the-kit.md) |
 
 ## Try it on your computer
 
@@ -51,8 +52,9 @@ index.html  app.js  model.js  styles.css     the example app: replace these
 version.js  CHANGELOG.md                     the version, and what changed
 manifest.webmanifest  icon-*.png             the name and icon on the Home Screen
 data.js  sw.js                               safe saving, offline use and updates
-kit.js  kit.css  working.js  working.css     parts our apps share
-theme.js  beta.js  checks.js  qrcode.js      optional: colors, tester checklist, QR code
+kit.js  kit.css  working.js  working.css     the shared kit: never edited inside an app
+saves.js  beta.js                            also in the kit: simple saving, tester checklist
+theme.js  checks.js  qrcode.js               optional: colors, tester lists, QR code
 optional/idb-store.js                        optional: IndexedDB, for photos and large amounts
 scripts/  tests/                             checks and tests, never downloaded by people
 docs/  CLAUDE.md  .claude/  .github/         instructions, Claude's skills, GitHub setup

@@ -7,6 +7,7 @@
 | `npm run check:syntax` | Every JavaScript and JSON file can be read | Seconds |
 | `npm run lint` | Common code mistakes and unsafe habits (ESLint) | Seconds |
 | `npm run check:pwa` | Manifest, icons, offline list, links, version, security policy | Seconds |
+| `npm run check:kit` | The shared kit wasn't changed inside this app | Seconds |
 | `npm run check:production` | Secrets, leftovers, size, template names | Seconds |
 | `npm run test:unit` | Saving, upgrades and backups, and that the checks themselves work | Seconds |
 | `npm run checks` | All of the above | About ten seconds |
@@ -24,7 +25,7 @@ There is no build, so "production build" means: serve the real files in a folder
 | --- | --- | --- |
 | `app.spec.js` | Using the app, help, walkthrough, colors, keyboard, touch | All |
 | `data.spec.js` | Old lists upgraded, damage, backups, two windows, full storage | All |
-| `kit.spec.js`, `working.spec.js` | Shared parts, feedback, read aloud, tester checklist | All |
+| `kit.spec.js`, `working.spec.js`, `saves.spec.js` | The shared kit and its settings, feedback, read aloud, tester checklist | All |
 | `idb.spec.js` | The optional IndexedDB file | All |
 | `layout.spec.js` | Five screen sizes, largest text, accessibility in each theme | All |
 | `offline.spec.js` | Offline files, reloading without a signal, whether it can be installed | Chromium |

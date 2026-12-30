@@ -58,6 +58,9 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 
 An app marked TESTING on the app list belongs to the chat that is building it. Leave it alone unless Jim names it.
 
+## The shared kit
+**Never edit a kit file inside an app,** not even one line. Put the difference in `APP` settings in `version.js`, or in the app's own files. `docs/kit.md` lists every setting. If none fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.
+
 ## Pull requests
 Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, files, tests really run, saved information, security, limits, publishing and what to try by hand.
 
@@ -67,7 +70,7 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | `app.js`, `model.js`, `styles.css` | This app: its screens, its information, its colors |
 | `version.js`, `CHANGELOG.md` | Version and notes |
 | `data.js`, `sw.js` | Shared: saving safely, offline use and updates. Change them only with great care |
-| `kit.js`, `kit.css`, `working.js`, `working.css`, `beta.js` | Shared parts. An app's own copy may differ on purpose |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js` | The shared kit, the same in every app. **Never edit it here** unless this is PWA-Template |
 | `optional/` | Parts most apps don't need |
 | `scripts/`, `tests/` | Checks. Never downloaded by people |
 

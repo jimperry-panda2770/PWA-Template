@@ -9,7 +9,7 @@ description: Turn a fresh copy of PWA-Template into a new app. Use when Jim star
 2. **Ask Jim, in one message:** the app's name, what it does in one sentence, who it is for, public or private, whether children use it, what it saves, and whether it needs anything outside the device. Suggest checking the name on the web, in app stores and in US trademarks before it is used.
 3. **Follow `/start-change`** with the branch `feature/first-version`.
 4. **Names.** Change them all together:
-   - `version.js`: `id` (small letters and dashes; it can never change after publishing), `name`, `version` `1.0.0`, `url`, `more`, `share`, `invite`, `thanks`, `testing`, `notes`. Keep `template` as it is.
+   - `version.js`: `id` (small letters and dashes; it can never change after publishing), `name`, `version` `1.0.0`, `url`, `more`, `share`, `invite`, `thanks`, `testing`, `notes`, and the kit settings in `docs/kit.md`. Keep `template` as it is, and never edit the kit files.
    - `manifest.webmanifest`: `id` is `"/repository-name/"` with the exact capital letters. Also `name`, `short_name`, `description` and colors.
    - `index.html`: title, description, the `og:` lines and `theme-color`.
    - `package.json`: `name`, then run `npm install --package-lock-only`.

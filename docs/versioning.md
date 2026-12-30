@@ -34,6 +34,6 @@ It is named after the version, such as `garden-notes-1.2.0`. A higher version ma
 | `version` | `version.js` | The app's version. People see this one |
 | `template` | `version.js` | The template version it was last matched with |
 | `SCHEMA` | `model.js` | The shape of saved information |
-| `VERSION` | `kit.js` | The version of the shared kit |
+| `VERSION` | `kit.js` | The version of the shared kit. Only PWA-Template raises it |
 
 `version` in `package.json` isn't used. Nothing is published to npm.

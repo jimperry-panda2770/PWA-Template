@@ -70,3 +70,8 @@ test('Check for an update says when there isn’t one', tag, async ({ page, site
 test('an app can hold the message back while it is busy', tag, async ({ page, site }) => {
   await site.open(page); await site.ready(page); await page.evaluate(() => { APP.busy = () => true; APP.waiting = () => { document.documentElement.dataset.told = 'yes'; }; }); site.publish(NEXT); await look(page); await expect(page.locator('html')).toHaveAttribute('data-told', 'yes'); await expect(bar(page)).toBeEmpty(); await page.evaluate(() => Kit.banner()); await expect(bar(page)).toContainText('Update ready');
 });
+
+test('it looks for an update after ten minutes away, not before', tag, async ({ page, site }) => {
+  await site.open(page); await site.ready(page); await page.evaluate(() => { self.away = async minutes => { const real = Date.now; const hide = h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }; hide(true); Date.now = () => real() + minutes * 6e4; hide(false); Date.now = real; }; });
+  site.publish(NEXT); await page.evaluate(() => self.away(9)); await page.waitForTimeout(1200); await expect(bar(page)).toBeEmpty(); await page.evaluate(() => self.away(10)); await expect(bar(page)).toContainText('Update ready');
+});

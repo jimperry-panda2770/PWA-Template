@@ -43,6 +43,11 @@ jobs:
         env:
           # On a pull request, HEAD^1 is main. Used to check that the version was raised.
           CHECK_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+      - name: The shared kit is the real one
+        if: ${{ !cancelled() }}
+        run: npm run check:kit -- --online
+        env:
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
       - name: Ready for people to use
         if: ${{ !cancelled() }}
         run: npm run check:production

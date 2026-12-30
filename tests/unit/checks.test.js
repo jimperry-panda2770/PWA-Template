@@ -32,6 +32,7 @@ const BREAKS = {
   'no service worker registration': [r => edit(r, 'kit.js', "register('sw.js'", "register('/sw.js'"), /registers sw\.js/],
   'a version that doesn’t match the changelog': [r => edit(r, 'CHANGELOG.md', /## \[\d+\.\d+\.\d+\]/, '## [0.0.9]'), /same version/],
   'a new version without a note': [r => edit(r, 'version.js', /\n {2}version: '[^']+'/, "\n  version: '99.0.0'"), /newest note/],
+  'a function in version.js': [r => edit(r, 'version.js', 'self.APP = {', 'self.APP = {\n  context: () => 1,'), /no functions/],
   'no content security policy': [r => edit(r, 'index.html', 'Content-Security-Policy', 'X-Nothing'), /has a content security policy/],
   'a policy that allows code in the page': [r => edit(r, 'index.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'"), /unsafe/],
   'an outside address nobody approved': [r => edit(r, 'index.html', "connect-src 'self'", "connect-src 'self' https://tracker.example"), /Outside addresses/],

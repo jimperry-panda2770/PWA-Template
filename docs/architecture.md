@@ -20,7 +20,7 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | `version.js` | Version, name, addresses and notes. Also read by `sw.js` | Yes, the values |
 | `data.js` | Saves safely, and handles backups and earlier copies | Rarely. Every rule in it protects people |
 | `sw.js` | Offline use and updates | Only the `FILES` list |
-| `kit.js`, `kit.css`, `working.js`, `working.css` | Shared sheets, messages, help and updates | Rarely. See [kit.md](kit.md) |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `beta.js` | The kit our apps share | **Never inside an app.** Use settings. See [kit.md](kit.md) |
 
 **Adding a file:** add it to `index.html` **and** to `FILES` in `sw.js`. The checks fail if you forget one. Use addresses without a slash at the start, because the app lives in a folder.
 
@@ -32,7 +32,8 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | QR code | Delete `qrcode.js` and its lines. Sharing by link still works |
 | Sharing | Set `share: false`. Do this for private apps |
 | More of our apps | Set `more: ''` |
-| Themes | Delete `theme.js` and its lines, the "Colors and text size" part of `app.js` and its menu row. The app then follows the phone's light or dark setting |
+| Themes | Remove `looks` from `version.js`, and delete `theme.js` and its lines. The app then follows the phone's light or dark setting |
+| `saves.js` | The starter app doesn't load it. See "saves.js or data.js?" in [kit.md](kit.md) |
 | Walkthrough | Remove `STEPS`, `walk` and the two lines that use them |
 | `kit.js` | Possible, but `app.js` and `beta.js` use it. You would write your own sheets, help and update messages. Keep the rules in [Updates](#updates) |
 | `optional/idb-store.js` | It is already left out |
@@ -41,7 +42,7 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 
 ## Updates
 
-1. A higher number in `version.js` makes the browser notice a new version. It asks when the app opens, and at most once an hour while it stays open.
+1. A higher number in `version.js` makes the browser notice a new version. It asks when the app opens, and when someone comes back after 10 minutes or more.
 2. `sw.js` downloads **all** files into a new offline copy named after the version. If one fails, the new copy is dropped, the old version keeps working, and it tries again later.
 3. The new version waits. The app shows "Update ready", the main change, and **Update now**, **What's new** and **Later**.
 4. After a yes, the new version takes over, this app's old copies are removed, and the page reloads. Other open windows keep their place and offer a **Reload** button.
@@ -62,7 +63,7 @@ To turn it on, **with Jim's approval**:
 
 **The same message can arrive twice**, because some browsers try again by themselves when a connection drops. Its `id` stays the same, so the script should ignore an `id` it already has.
 
-Each message holds the app's id and version, the stars, the kind, the comment and random numbers used once. `APP.context` can add a few words about the app, such as the level. **Never put anything about the person in it.** The form shows it, and people can untick it.
+Each message holds the app's id and version, the stars, the kind, the comment and random numbers. With `lastingNumber: false`, every number is used once, so messages can't be tied to a phone. Without that setting, one number stays with the phone, and the form says so. `APP.context` can add a few words about the app, such as the level. **Never put anything about the person in it.** The form shows it, and people can untick it.
 
 ## Google sign-in and Apps Script
 
