@@ -71,6 +71,8 @@ These are not included, because most apps don't need them. Chore Pay, Print List
 
 ## Which phones and browsers
 
-The colors use `light-dark()`, which needs a browser from about mid-2024 or later: Chrome or Edge 123, Safari 17.5, Firefox 120. On older ones the app may work but look wrong. To support them, give each color a plain value first.
+**Supported and tested: Chromium,** the engine inside Chrome and Edge, on Android phones and computers. It has to be version 123 or later (spring 2024), because the colors use `light-dark()`. On older ones the app may work but look wrong.
 
-Firefox on a computer may not offer to install the app. It still works in a tab.
+**Not guaranteed: Firefox and Safari.** The app is written to web standards and nothing blocks them, so it may work well there. But no test runs in them, and a problem that only happens there isn't a reason to hold a release.
+
+**iPhones and iPads count as Safari.** Browsers there normally use Safari's engine, including Chrome, so our apps aren't guaranteed on them. The app still shows how to add it to an iPhone's Home Screen, for people who want to try.

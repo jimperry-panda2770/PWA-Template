@@ -6,7 +6,7 @@ description: Run this app's checks and tests and report the real results. Use af
 # Test and report
 
 1. **Find the real commands** in `package.json`. Older apps may have none, or different ones. Never report a command that doesn't exist.
-2. If `node_modules` is missing, run `npm ci`. If a browser is missing, run `npx playwright install chromium firefox webkit`. If that is blocked, continue with what is there and say so.
+2. If `node_modules` is missing, run `npm ci`. If Chromium is missing, run `npx playwright install chromium`. It is the only supported and tested browser engine. If that is blocked, continue with what is there and say so.
 3. **Run, from quick to slow:**
 
    | Changed | Run |

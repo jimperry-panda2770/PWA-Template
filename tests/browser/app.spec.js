@@ -1,5 +1,5 @@
 'use strict';
-// What a person does with the starter app. Runs in every browser. Replace these with tests for your own app.
+// What a person does with the starter app. Replace these with tests for your own app.
 const { test, expect, saved, menu, addItem } = require('./site.js');
 
 test('add, check off and delete, and it is all still there after closing', async ({ page, site }) => {
@@ -53,10 +53,10 @@ test('feedback is off: nothing can be sent, and nothing is stored to send later'
 
 test('About this app gives credit in the right order', async ({ page, site }) => { await site.open(page); await menu(page, 'About this app'); await expect(page.locator('#ksheet dt')).toHaveText(['Jim Perry', 'Claude']); });
 
-test('everything works from the keyboard', async ({ page, site, browserName }) => {
+test('everything works from the keyboard', async ({ page, site }) => {
   await site.open(page); await page.getByLabel('Add to the list').focus(); await page.keyboard.type('Eggs'); await page.keyboard.press('Enter'); await expect(page.locator('#items li')).toHaveCount(1);
   await page.getByRole('button', { name: 'Menu', exact: true }).focus(); await page.keyboard.press('Enter'); await expect(page.locator('#sheet-title')).toBeFocused();
-  await page.keyboard.press('Escape'); await expect(page.locator('#ksheet')).toBeHidden(); if (browserName !== 'webkit') await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape'); await expect(page.locator('#ksheet')).toBeHidden(); await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
 });
 
 test('it can be used by touch', async ({ page, site, hasTouch }) => {

@@ -3,7 +3,7 @@
 const http = require('node:http'), { test, expect, menu } = require('./site.js');
 
 /* Turns feedback on in this test's own copy of the app, and answers it from a small server on this computer.
-   A real server is needed: in WebKit, Playwright can't answer requests for a page that has a service worker. */
+   A real server is closer to real life than having Playwright answer for it. */
 async function withInbox(site, answer) {
   const got = [], server = http.createServer((request, response) => {
     let body = ''; request.on('data', part => { body += part; });
@@ -29,7 +29,7 @@ test('the screen name is left out when the box is unticked', async ({ page, site
 });
 
 test('feedback waits when there is no signal, and is sent once later', async ({ page, site, errors }) => {
-  // Firefox tries again by itself when a connection drops, so the pretend signal stays off until it is turned on.
+  // A browser may try again by itself when a connection drops, so the pretend signal stays off until it is turned on.
   let signal = false; const received = [], tried = await withInbox(site, () => (signal ? { ok: true } : 'offline'));
   await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Later'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('It will be sent later');
   const box = () => page.evaluate(id => JSON.parse(localStorage.getItem(`${id}.outbox`)), site.app.id); const [waiting] = await box(); expect(waiting.comment).toContain('Later'); expect(new Set(tried.map(m => m.id))).toEqual(new Set([waiting.id]));

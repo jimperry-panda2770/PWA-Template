@@ -28,7 +28,8 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 - Reference versions of `kit.js`, `kit.css`, `working.js` and `working.css`, and the tester checklist.
 - `data.js`: saving, upgrades, earlier copies and backup files that protect people's information.
 - `optional/idb-store.js`: the same protection for IndexedDB, for apps that need it.
-- Checks for syntax, code mistakes, PWA setup and readiness, with unit and browser tests.
+- Checks for syntax, code mistakes, PWA setup and readiness, with unit tests, and browser tests in Chromium at computer and phone sizes.
+- Chromium (Chrome and Edge) is the supported browser engine. Firefox and Safari, including iPhones, aren't guaranteed.
 - GitHub Actions workflows with read-only permission, issue forms, a pull request checklist and Dependabot.
 - `CLAUDE.md`, five Claude skills and documentation.
 
