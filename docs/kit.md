@@ -86,7 +86,7 @@ An app that already uses the names in the template's `styles.css` doesn't need a
 | --- | --- |
 | Sheets | `open(title, html, closeWord)`, `allSafe()`, `close()`, `whenClosed(fn)`, `ask(title, text, yesWord, fn, { danger })`, `sheet` |
 | Buttons | `ACTIONS`, `row(icon, text, action, now, id)`, `button(action, words, main)`, `readBtn()` |
-| Words | `esc(text)`, `safe(text)` (never makes it safe twice), `toast(text)`, `say(text)`, `icon(name, slash)` |
+| Words | `esc(text)`, `safe(text)` (never makes it safe twice), `toast(text)` (closes with a tap, and can be read aloud), `say(text)`, `icon(name, slash)` |
 | Reading | `speak(text, then)` returns false when the phone has no voice of its own, `hush()`, `speech` |
 | Feedback | `talkBtn(class)` for the speech bubble, `queue(message)`, `sendBox()`, `sendRating({ stars, kind, comment })`, `phoneId()`, `newId()` |
 | Sharing | `shareText(text, url)`, `qr(address)`, `installed()` |
