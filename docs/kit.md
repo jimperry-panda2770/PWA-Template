@@ -115,7 +115,7 @@ Buttons that work by themselves: `read`, `feedback`, `share`, `sharelink`, `inst
 
 Load `snapshot.js` after `kit.js`. The kit then offers a picture of the screen Feedback was tapped on. The box starts unticked, a tap shows all of it, and the words still go if the picture can't.
 
-**Everything is covered:** words, photos, drawings and QR codes become plain bars and boxes. Boxes people type in are drawn empty. This way, something new is never shown by mistake.
+**Everything is covered:** words, photos, drawings and QR codes become plain bars and boxes. Boxes people type in are drawn empty. Checkboxes and round choices show, but a tick shows only in a safe part. This way, something new is never shown by mistake.
 
 | Mark | What it does |
 | --- | --- |

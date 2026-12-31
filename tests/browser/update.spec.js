@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), { test, expect, saved, menu, addItem } = require('./site.js'), samples = require('../unit/samples.js');
 const NEXT = '99.1.0';
 const look = page => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()).catch(() => {}));
-const version = page => page.evaluate(() => APP.version), names = page => page.evaluate(() => caches.keys());
+const version = page => page.evaluate(() => self.APP?.version), names = page => page.evaluate(() => caches.keys());
 const bar = page => page.locator('#update');
 
 test('an update waits, says what it brings, and installs after a yes', async ({ page, site }) => {
