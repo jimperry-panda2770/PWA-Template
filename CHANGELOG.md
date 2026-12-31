@@ -5,6 +5,19 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.4] - 2026-12-31
+
+### Added
+- `npm run check:setup` reads a repository's settings on GitHub and lists what is missing. It never changes one.
+- `optional/page`: a small check and workflow for a page that isn't an app.
+
+### Changed
+- `.github/rulesets/protect-main.json` waits for **All checks**, so one import is enough.
+- Getting started, and the `new-app` skill, set up the rules and security before any app work. The skill stops when something is missing.
+
+### Saved data
+- No change.
+
 ## [1.3.3] - 2026-12-31
 
 ### Changed

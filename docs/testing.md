@@ -9,6 +9,7 @@
 | `npm run check:pwa` | Manifest, icons, offline list, links, version, security policy | Seconds |
 | `npm run check:kit` | The shared kit wasn't changed inside this app | Seconds |
 | `npm run check:production` | Secrets, leftovers, size, template names | Seconds |
+| `npm run check:setup` | The rules on `main` and the security settings on GitHub. It isn't part of `npm run checks`, because it needs a signed-in `gh` | Seconds |
 | `npm run test:unit` | Saving, upgrades and backups, and that the checks themselves work | Seconds |
 | `npm run checks` | All of the above | About ten seconds |
 | `npm run test:browser` | Browser tests in Chromium, at computer and phone sizes | A few minutes |

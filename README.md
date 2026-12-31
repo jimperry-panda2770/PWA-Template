@@ -44,7 +44,7 @@ Firefox and Safari may work, but nothing is promised, and they aren't tested. **
 | By itself | A person has to |
 | --- | --- |
 | Checks run on every pull request | Read the change and decide to merge |
-| Failed checks show a red X | Turn on the rule that stops a merge when they fail |
+| Failed checks show a red X | Import the rule that stops a merge when they fail, once for each new repository |
 | Dependabot suggests newer testing tools each month | Review and merge its pull requests |
 | Phones find a new version once it is online | Merge, and turn on GitHub Pages for each app |
 | An update waits for a yes | Tap **Update now** |

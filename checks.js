@@ -3,6 +3,10 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.3.4': [
+    ['same', 'Open the app after the update.', 'It says “Updated to version 1.3.4”, and your list is just as it was.'],
+    ['help-version', 'Tap the question mark.', 'Help opens, and shows <b>Version 1.3.4</b> at the top.']
+  ],
   '1.3.3': [
     ['message-tap', 'Open <b>Menu</b>, then <b>Share</b>, then <b>Copy the link</b> on a computer. Tap the short message at the bottom.', 'The message closes at once, and nothing behind it is pressed.'],
     ['message-read', 'When a short message shows, tap the letter A with sound waves on it.', 'It’s read aloud, and stays until the reading is done.']

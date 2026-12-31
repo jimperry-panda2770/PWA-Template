@@ -1,0 +1,32 @@
+# For a page that isn't an app. Copy to .github/workflows/checks.yml, and check-page.js to scripts/check-page.js.
+# It can only read the repository. It never merges, approves, publishes or changes anything.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The rule that protects main waits for a check with exactly this name.
+  all-checks:
+    name: All checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: The page
+        run: node scripts/check-page.js

@@ -39,6 +39,7 @@ Scripts are plain files loaded in order. Each one makes a single shared name: `A
 | Walkthrough | Remove `STEPS`, `walk` and the two lines that use them |
 | `kit.js` | Possible, but `app.js` and `beta.js` use it. You would write your own sheets, help and update messages. Keep the rules in [Updates](#updates) |
 | `optional/idb-store.js` | It is already left out |
+| `optional/page` | Delete the folder. It's for a page that isn't an app |
 
 **Keep these in every app:** the version, `sw.js` with updates that wait, the security policy, safe saving, backups when information is only on the device, and accessibility.
 

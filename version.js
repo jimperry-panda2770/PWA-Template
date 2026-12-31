@@ -6,9 +6,9 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'pwa-template',
   name: 'PWA Starter',
-  version: '1.3.3',
+  version: '1.3.4',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.3.3',
+  template: '1.3.4',
   url: 'https://jimperry-panda2770.github.io/PWA-Template/',
 
   // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
@@ -36,6 +36,9 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.3.4', date: 'December 31, 2026', main: 'Safer steps for making a new app.', items: [
+      'Nothing changes on the screen. This is for the people who build the apps.'
+    ] },
     { version: '1.3.3', date: 'December 31, 2026', main: 'Tap a short message to close it.', items: [
       'The short messages at the bottom of the screen close with a tap. A tap no longer goes through to what is behind them.',
       'Each one has a read aloud button. It stays on the screen until the reading is done.'
