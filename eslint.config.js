@@ -24,15 +24,15 @@ module.exports = [
   // qrcode.js is other people's code, kept exactly as it came.
   { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/', 'qrcode.js'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-  { files: ['*.js', 'optional/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
+  { files: ['*.js', 'optional/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore') } }, rules: { ...rules, 'no-console': 'error' } },
   // The shared files are written as "const Working = …", so the app can use the name.
-  { files: ['*.js', 'optional/**/*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
+  { files: ['*.js', 'optional/*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
   { files: ['*.js'], ignores: ['back.js', 'vote.js', 'snapshot.js'], languageOptions: { globals: names('Back Vote Snapshot') } },
   { files: ['working.js', 'saves.js', 'back.js', 'vote.js', 'snapshot.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(Working|Saves|Back|Vote|Snapshot)$' }] } },
   { files: ['version.js'], rules: { strict: 'off' } },
   { files: ['sw.js'], languageOptions: { globals: names('importScripts') } },
-  { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
-  { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
+  { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'optional/page/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
+  { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'optional/page/*.js'], rules: { 'no-console': 'off' } },
   // Browser tests hand some code to the page, so they use page names too.
   { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Data Model Kit Beta IdbStore Working Saves Back Vote Snapshot') } } }
 ];

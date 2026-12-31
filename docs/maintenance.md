@@ -24,7 +24,7 @@ Claude compares the files, lists what belongs to that app, points out risks, and
 | --- | --- | --- |
 | 1 | `CLAUDE.md`, skills, forms, docs, `.gitignore` | No |
 | 2 | Checks, linting and workflows. Fix only what they find that is truly wrong | Mostly no |
-| 3 | Protect main, and require **All checks** | No. This is a setting |
+| 3 | Protect main and turn on security, as in [Getting started](getting-started.md). The check from step 2 has to be on `main` first. Run `npm run check:setup -- owner/repository` from the template to see what is missing | No. These are settings |
 | 4 | Browser tests for what that app does | No |
 | 5 | Security policy, and the shared kit. See [Moving to the kit](moving-to-the-kit.md) | Yes. New version |
 | 6 | `sw.js` | Yes. Test the update from the published version |
