@@ -6,9 +6,9 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'pwa-template',
   name: 'PWA Starter',
-  version: '1.3.1',
+  version: '1.3.2',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.3.1',
+  template: '1.3.2',
   url: 'https://jimperry-panda2770.github.io/PWA-Template/',
 
   // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
@@ -36,6 +36,10 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.3.2', date: 'December 31, 2026', main: 'The picture in Feedback shows theme colors and checkboxes.', items: [
+      'Theme colors and checkboxes were blank in the picture you can add to feedback. They now show.',
+      'A tick only shows where the screen has nothing private on it.'
+    ] },
     { version: '1.3.1', date: 'December 30, 2026', main: 'The small picture in Feedback is easier to tap.', items: [
       'The small picture in Feedback is wider on phones, so it’s easier to tap.',
       'Searching in Help finds words with signs in them, such as “&”.'

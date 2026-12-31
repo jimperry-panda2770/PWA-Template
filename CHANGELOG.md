@@ -5,6 +5,21 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.2] - 2026-12-31
+
+### Changed
+- **Shared kit 2.2.2.** Copy it over 2.2.1. Nothing else in an app has to change. Only `snapshot.js` is different, apart from the version number.
+
+### Fixed
+- The picture for feedback left out colors made with `linear-gradient`, so theme swatches were blank. They are painted now. Photos, `url()` and other kinds of gradient are still left out.
+- The picture left out the browser's own checkboxes and round choices. Their outline now shows everywhere.
+
+### Security
+- A tick could be private, such as in a list about someone's day. Whether a box is ticked shows only inside a part marked `data-safe`, or in an app with `pictures: 'open'`.
+
+### Saved data
+- No change.
+
 ## [1.3.1] - 2026-12-30
 
 ### Changed

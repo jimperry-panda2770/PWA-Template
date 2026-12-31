@@ -3,6 +3,10 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.3.2': [
+    ['picture-colors', 'Open <b>Menu</b>, then <b>Colors and text size</b>. Tap the speech bubble, then tap the small picture.', 'The picture shows each theme’s colors and the box for <b>High contrast</b>.'],
+    ['picture-ticks', 'Tick something on your list. Then tap the speech bubble, and tap the small picture.', 'The words on your list are covered, and the picture doesn’t show which boxes are ticked.']
+  ],
   '1.3.1': [
     ['picture-tap', 'Tap the speech bubble, then tap the small picture. Tap it again.', 'It’s easy to tap. It opens large, then goes small again. If the speech bubble isn’t there, feedback is off in this app.'],
     ['help-words', 'Tap the question mark and search for “backup”.', 'Only the topics about backups are listed.']
