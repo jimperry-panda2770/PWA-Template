@@ -5,6 +5,18 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.3] - 2026-12-31
+
+### Changed
+- **Shared kit 2.2.3.** Copy it over 2.2.2. Nothing else in an app has to change, unless it styles `#ktoast` itself. Only `kit.js` and `kit.css` are different.
+- `toast()` messages close with a tap or Escape, and have a read aloud button. The words are in a `p` with `role="status"` inside `#ktoast`, so the button isn't announced with them.
+
+### Fixed
+- A tap on a message went through to what was behind it.
+
+### Saved data
+- No change.
+
 ## [1.3.2] - 2026-12-31
 
 ### Changed
