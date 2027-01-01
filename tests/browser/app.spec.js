@@ -20,11 +20,11 @@ test('typed code is shown as words and never runs', async ({ page, site }) => {
 test('an empty item is not added', async ({ page, site }) => { await site.open(page); await addItem(page, '   '); await expect(page.locator('#items li')).toHaveCount(0); });
 
 test('the walkthrough shows once, and again when asked', async ({ page, site }) => {
-  await site.open(page, {}, { walk: true }); const title = page.locator('#sheet-title'); await expect(title).toHaveText('Welcome');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click(); await expect(title).toHaveText('Need a hand?'); await page.getByRole('button', { name: 'Start' }).click();
+  await site.open(page, {}, { walk: true }); const head = page.locator('#ksheet .step h3'); await expect(page.locator('#sheet-title')).toHaveText('Show me around'); await expect(head).toHaveText('Welcome');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click(); await expect(head).toHaveText('Need a hand?'); await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.locator('#ksheet')).toBeHidden(); await expect.poll(() => page.evaluate(id => localStorage.getItem(`${id}.walked`), site.app.id)).toBe('true');
   await page.reload(); await expect(page.getByRole('heading', { name: 'My list' })).toBeVisible(); await expect(page.locator('#ksheet')).toBeHidden();
-  await page.getByRole('button', { name: 'Help' }).click(); await page.getByRole('button', { name: 'Show me around' }).click(); await expect(title).toHaveText('Welcome');
+  await page.getByRole('button', { name: 'Help' }).click(); await page.getByRole('button', { name: 'Show me around' }).click(); await expect(head).toHaveText('Welcome');
 });
 
 test('help shows the version first, and can be searched', async ({ page, site }) => {

@@ -128,19 +128,15 @@
   ];
   ACTIONS.help = () => { Kit.help(HELP, row('walk', 'Show me around', 'walk')); allSafe(); };
 
+  // One short step on each screen. head is the step's title. With more parts, add part: 'Name' to each step.
   const STEPS = [
-    ['Welcome', 'This is a simple list. It takes about a minute to look around.'],
-    ['Add and check off', 'Type something at the top and tap Add. Tap an item when it’s done.'],
-    ['It stays with you', 'Your list is kept on this device and works without a signal. Save a backup file from the menu now and then.'],
-    ['Need a hand?', 'The question mark opens Help. The three dots open the menu.']
+    { head: 'Welcome', html: '<p>This is a simple list. It takes about a minute to look around.</p>' },
+    { head: 'Add and check off', html: '<p>Type something at the top and tap <b>Add</b>. Tap an item when it’s done.</p>' },
+    { head: 'It stays with you', html: '<p>Your list is kept on this device and works without a signal. Save a backup file from the menu now and then.</p>' },
+    { head: 'Need a hand?', html: '<p>The question mark opens <b>Help</b>. The three dots open the <b>Menu</b>.</p>' }
   ];
-  function walk(n) {
-    const last = n === STEPS.length - 1;
-    open(STEPS[n][0], `<p class="soft small">Step ${n + 1} of ${STEPS.length}</p><p>${STEPS[n][1]}</p>${last ? '' : `<button class="btn main" type="button" data-do="walkto" data-n="${n + 1}">Next</button>`}${n ? `<button class="btn" type="button" data-do="walkto" data-n="${n - 1}">Back</button>` : ''}`, last ? 'Start' : 'Skip');
-    allSafe(); Kit.whenClosed(() => store.set('walked', true));
-  }
-  ACTIONS.walk = () => walk(0);
-  ACTIONS.walkto = button => walk(Number(button.dataset.n));
+  const walk = () => Kit.walk('Show me around', STEPS, { words: 'own', then: () => store.set('walked', true) });
+  ACTIONS.walk = walk;
 
   /* ---------- Start ---------- */
   // Words about the app, never the person, that can go with feedback.
@@ -158,7 +154,7 @@
   if (typeof Back === 'object') Back.start({ back: () => false, depth: () => 1 });
   Kit.startUpdates();
   if (loaded.status === 'upgraded') toast('Your list was updated for this version. A copy from before is in Backup.');
-  if (state && !store.get('walked')) walk(0);
+  if (state && !store.get('walked')) walk();
   // Asks the browser not to clear this app's information when space runs low. It may say no.
   navigator.storage?.persist?.().catch(() => {});
 }
