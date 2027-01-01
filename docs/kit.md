@@ -112,6 +112,7 @@ Kit.walk('Show me around', [
 ```
 
 - One step shows at a time. **Back**, the count and **Next** never move, and only the step scrolls. The last button is **Finish**. Read aloud, Feedback and an X are at the top.
+- Keep `title` to 15 letters or fewer, such as `Print guide`, so it stays on one line with the buttons on every phone. A longer one gets smaller to fit. `npm run check:standards` points out long ones.
 - Give each step a `part: 'Name'` when there are two or more sections. The name is then above the step, and opens a list of the sections.
 - With more than one section, or more than six steps, a button at the top shows everything on one page.
 - `at` is the step to start at, counted from 0. `lead` is a line above the first step. `then` runs once when it closes, however that happens.

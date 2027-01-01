@@ -3,6 +3,10 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.5.1': [
+    ['walk-line', 'Tap the question mark, then <b>Show me around</b>.', 'The title and the buttons at the top are on one line.'],
+    ['walk-line-largest', 'Choose the largest text in <b>Colors and text size</b>, then open <b>Show me around</b> again.', 'They are still on one line, and every button shows.']
+  ],
   '1.5.0': [
     ['walk-buttons', 'Tap the question mark, then <b>Show me around</b>. Tap <b>Next</b> until the end, then <b>Back</b>.', 'The buttons at the bottom never move. The last one says <b>Finish</b>.'],
     ['walk-close', 'Open <b>Show me around</b> again, and tap the X at the top.', 'It closes, and your list is as it was.'],

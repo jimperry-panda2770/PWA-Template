@@ -5,6 +5,22 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.5.1] - 2027-01-01
+
+### Fixed
+- Shared kit **2.3.1**: the title of a walkthrough and the buttons beside it share one line, at every text size. A long title gets smaller, to 14 pixels at the least.
+
+### Added
+- `npm run check:standards` points out a walkthrough title of more than 15 letters.
+
+### Changed
+- The walkthrough standard says that the title and buttons share one line, and that read aloud is there.
+
+To bring this to an existing app: take this kit instead of 2.3.0, with the newer `scripts/standards.json` and `scripts/check-standards.js`.
+
+### Saved data
+- No change.
+
 ## [1.5.0] - 2027-01-01
 
 ### Added
