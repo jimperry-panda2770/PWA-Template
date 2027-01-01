@@ -8,7 +8,7 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 ## [1.5.1] - 2027-01-01
 
 ### Fixed
-- Shared kit **2.3.1**: the title of a walkthrough and the buttons beside it share one line, at every text size. A long title gets smaller, to 14 pixels at the least.
+- Shared kit **2.3.1**: the title of a walkthrough and the buttons beside it share one line, at every text size. A long title gets smaller, to 12 pixels at the least, which only happens on the smallest phones with wide letters.
 
 ### Added
 - `npm run check:standards` points out a walkthrough title of more than 15 letters.
