@@ -6,9 +6,9 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'pwa-template',
   name: 'PWA Starter',
-  version: '1.5.0',
+  version: '1.5.1',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.5.0',
+  template: '1.5.1',
   url: 'https://jimperry-panda2770.github.io/PWA-Template/',
 
   // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
@@ -36,6 +36,9 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.5.1', date: 'January 1, 2027', main: 'The walkthrough’s title and buttons share one line.', items: [
+      'In Show me around, the title and the buttons at the top stay on one line, at every text size.'
+    ] },
     { version: '1.5.0', date: 'January 1, 2027', main: 'A clearer walkthrough, and messages that don’t cover buttons.', items: [
       'Show me around has one step on each screen. Back and Next always stay in the same place, and an X closes it.',
       'You can send feedback from any step.',

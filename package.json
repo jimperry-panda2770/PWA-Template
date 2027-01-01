@@ -1,6 +1,6 @@
 {
   "name": "pwa-template",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "Testing tools for this app. Nothing in here is downloaded by people who use the app.",
   "engines": {
