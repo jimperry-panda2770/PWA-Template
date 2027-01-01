@@ -19,5 +19,6 @@ description: Turn a fresh copy of PWA-Template into a new app. Use when Jim star
 6. **The app.** Replace the example in `model.js`, `app.js` and `styles.css`. Start `schema` at 1 with no migrations. Update `HELP`, `STEPS`, the privacy note and `checks.js`.
 7. **Tests.** Replace `tests/unit/samples.js`, `tests/browser/app.spec.js` and the list-specific parts of `data.spec.js`, `offline.spec.js`, `update.spec.js` and `data.test.js`. Keep what each test proves.
 8. **Remove what isn't needed.** See "What is optional" in `docs/architecture.md`.
-9. Run `npm run checks`. It fails until every placeholder is gone. Then use `/test` and `/prepare-release`.
-10. **Tell Jim what only he can do:** turn on GitHub Pages, and approve a feedback address. Offer to add a public app to the app list, in its own pull request there.
+9. **Standards.** Go through `scripts/standards-here.json` one by one. The answers came from the template, not from this app. Look at each part in the app, then answer `yes`, `not yet: why` or `not here: why`. Ask Jim before any `not here`.
+10. Run `npm run checks`. It fails until every placeholder is gone. Then use `/test` and `/prepare-release`.
+11. **Tell Jim what only he can do:** turn on GitHub Pages, and approve a feedback address. Offer to add a public app to the app list, in its own pull request there.

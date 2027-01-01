@@ -5,6 +5,23 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.4.0] - 2027-01-01
+
+### Added
+- `scripts/standards.json`: one dated list of what every app needs. `scripts/standards-here.json` has the app's answers.
+- `npm run check:standards` says what an app doesn't have yet, and when a **yes** isn't shown by the code. It is part of `npm run checks` and the workflow. It warns, and never stops a merge because a standard is missing.
+- `docs/standards.md`.
+
+### Changed
+- A newer shared kit shows as a yellow warning on a pull request. Before, it was one quiet line in the log.
+- The `start-change`, `prepare-release`, `new-app` and `update-from-template` skills look at the standards.
+- The pull request form asks about them.
+
+To bring this to an existing app: copy `scripts/standards.json` and `scripts/check-standards.js`, take over the changes in `scripts/project.js`, `scripts/check-kit.js`, the workflow and the skills, add the command to `package.json`, and answer each standard. People download nothing new, so the app's version doesn't change.
+
+### Saved data
+- No change.
+
 ## [1.3.4] - 2026-12-31
 
 ### Added

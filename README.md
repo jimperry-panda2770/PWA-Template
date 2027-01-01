@@ -18,6 +18,7 @@ It holds a small working app, the checks that keep it safe, and instructions for
 | Fix a bad release | [Recovery](docs/recovery.md) |
 | Choose a version number | [Versioning](docs/versioning.md) |
 | Improve this template, or bring improvements to an existing app | [Maintenance](docs/maintenance.md) |
+| See what every app needs, and what an app is missing | [Standards](docs/standards.md) |
 | Look up the shared kit and its settings | [The shared kit](docs/kit.md) |
 | Move a live app to the shared kit | [Moving to the kit](docs/moving-to-the-kit.md) |
 
