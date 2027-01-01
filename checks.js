@@ -4,7 +4,8 @@
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
   '1.4.0': [
-    ['same-14', 'Open the app after the update.', 'It says “Updated to version 1.4.0”, and your list is just as it was.']
+    ['same-14', 'Open the app after the update.', 'It says “Updated to version 1.4.0”, and your list is just as it was.'],
+    ['help-version-14', 'Tap the question mark.', 'Help opens, and shows <b>Version 1.4.0</b> at the top.']
   ],
   '1.3.4': [
     ['same', 'Open the app after the update.', 'It says “Updated to version 1.3.4”, and your list is just as it was.'],
