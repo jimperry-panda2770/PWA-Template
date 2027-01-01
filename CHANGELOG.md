@@ -5,6 +5,16 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.5.2] - 2027-01-01
+
+### Fixed
+- `npm run check:standards` found a script only when its address was in double quotation marks. Timeline Mileage leaves them out, so the back button, voting, the picture in Feedback and the message while saving were called missing. Every way of writing it now counts, and a script inside a comment doesn't.
+
+To bring this to an existing app: copy the newer `scripts/check-standards.js`. The shared kit is still 2.3.1.
+
+### Saved data
+- No change.
+
 ## [1.5.1] - 2027-01-01
 
 ### Fixed
