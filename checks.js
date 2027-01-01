@@ -3,6 +3,12 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.5.0': [
+    ['walk-buttons', 'Tap the question mark, then <b>Show me around</b>. Tap <b>Next</b> until the end, then <b>Back</b>.', 'The buttons at the bottom never move. The last one says <b>Finish</b>.'],
+    ['walk-close', 'Open <b>Show me around</b> again, and tap the X at the top.', 'It closes, and your list is as it was.'],
+    ['walk-largest', 'Choose the largest text in <b>Colors and text size</b>, then open <b>Show me around</b>.', 'Every button shows, and the words can be scrolled.'],
+    ['back-message', 'On the main screen, press your phone’s Back button once.', 'A short message says to press it again to leave. It doesn’t cover a button.']
+  ],
   '1.4.0': [
     ['same-14', 'Open the app after the update.', 'It says “Updated to version 1.4.0”, and your list is just as it was.'],
     ['help-version-14', 'Tap the question mark.', 'Help opens, and shows <b>Version 1.4.0</b> at the top.']

@@ -5,6 +5,21 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.5.0] - 2027-01-01
+
+### Added
+- Shared kit **2.3.0**: `Kit.walk()` shows a walkthrough or guide one step at a time. Back, the count and Next stay where they are, with an X, Feedback and read aloud at the top. Sections and "See all on one page" show when there are enough steps. See `docs/kit.md`.
+- `APP.above`, for a game whose buttons at the bottom aren't fixed there.
+
+### Changed
+- Short messages, and "Press back again to leave", sit above whatever is fixed at the bottom of the screen. Apps don't need their own style for it.
+- The starter app's **Show me around** uses the new walkthrough.
+
+To bring this to an existing app: copy every kit file with `scripts/kit-versions.json`, and raise the app's version. Nothing else has to change, and the app's own walkthrough keeps working. Then, as the app's next improvement, move its walkthrough to `Kit.walk()`, take out its own rule for `#ktoast` and `#backnote`, and answer `walkthrough` and `messages` in `scripts/standards-here.json`. An app whose picture test lists the kit's buttons needs `walkstep` and `walkall` added to that list. A walkthrough where people learn by tapping or swiping stays as it is.
+
+### Saved data
+- No change.
+
 ## [1.4.0] - 2027-01-01
 
 ### Added
