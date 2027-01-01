@@ -3,6 +3,10 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.5.2': [
+    ['same-152', 'Open the app after the update.', 'It says “Updated to version 1.5.2”, and your list is just as it was.'],
+    ['help-152', 'Tap the question mark.', 'Help opens, and shows <b>Version 1.5.2</b> at the top.']
+  ],
   '1.5.1': [
     ['walk-line', 'Tap the question mark, then <b>Show me around</b>.', 'The title and the buttons at the top are on one line.'],
     ['walk-line-largest', 'Choose the largest text in <b>Colors and text size</b>, then open <b>Show me around</b> again.', 'They are still on one line, and every button shows.']
