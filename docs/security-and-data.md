@@ -93,6 +93,6 @@ Not part of the template. For an app that needs them:
 ## What this doesn't protect against
 
 - Someone with the unlocked phone, or harmful browser extensions.
-- Someone who takes over the GitHub account. Turn on two-step sign-in.
+- Someone who takes over the GitHub account. That is why multi-factor sign-in is required. The steps are in [Getting started](getting-started.md#before-you-start-protect-your-github-account-you).
 - Other pages at the same web address. All our apps can technically read each other's storage, so a problem in one can reach the others. Never put other people's code at that address.
 - The policy is in the page, because GitHub Pages can't send it as a header. A few protections, such as stopping other sites from showing the app in a frame, only work as a header.

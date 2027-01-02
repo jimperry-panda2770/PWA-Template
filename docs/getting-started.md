@@ -11,6 +11,33 @@ This takes you from nothing to a new app that is ready for its first real featur
 - A **pull request** asks to bring a branch into main. It shows every changed line, and the checks run on it.
 - To **merge** is to say yes to it.
 
+## Before you start: protect your GitHub account (You)
+
+Multi-factor sign-in is required before anyone works on our code. Whoever controls the GitHub account controls every app, and a stolen password alone must not be enough. GitHub calls it **two-factor authentication**, or 2FA. You do this once for your account, not for each app.
+
+1. Install an authenticator app on your phone. Many password managers can do it too.
+2. On GitHub, choose your picture at the top right, then **Settings**.
+3. Under Access, choose **Password and authentication**.
+4. Choose **Enable two-factor authentication**.
+5. Scan the square code with the authenticator app, then type the six numbers it shows.
+6. Choose **Download** to save your recovery codes, then **I have saved my recovery codes**.
+
+**Don't lock yourself out**
+
+- Keep the recovery codes somewhere safe that isn't your phone. Never put them in a repository, an email or a chat.
+- Add a second way in. On the same page, choose **Add a passkey**.
+- Use text messages only as a last resort.
+- Sign out and in again once, while your old way in still works.
+
+**If other people help**
+
+- On a personal account, this has to be your own rule. Ask each person to show you that it's on before you give them access.
+- In a GitHub organization, an owner can require it: the organization's **Settings**, then **Authentication security**, then **Require two-factor authentication for everyone in your organization**, then **Save**. Warn people first, because anyone without it can lose access.
+
+If the app uses a Google Sheet or script, protect that Google account the same way.
+
+`npm run check:setup` can't see whether this is on. See GitHub's guides to [setting it up](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication) and [requiring it](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-two-factor-authentication-for-your-organization/requiring-two-factor-authentication-in-your-organization).
+
 ## 1. Make the repository (You)
 
 1. Open the [template](https://github.com/jimperry-panda2770/PWA-Template) on GitHub.
